@@ -64,6 +64,27 @@ Returns `[ProofProvider!]!` · [ProofProvider](/api/objects#proofprovider).
 
 Returns `A2aAgentBinding` · [A2aAgentBinding](/api/objects#a2aagentbinding).
 
+### inferenceEndpointCandidates
+
+Services of the organization with an ACTIVE deployment, inference
+templates first. Full org access required.
+
+| Argument | Type | Description |
+|----------|------|-------------|
+| `orgId` | `ID!` |  |
+
+Returns `[InferenceEndpointCandidate!]!` · [InferenceEndpointCandidate](/api/objects#inferenceendpointcandidate).
+
+### inferenceEndpoints
+
+The organization's registered model endpoints. Full org access required.
+
+| Argument | Type | Description |
+|----------|------|-------------|
+| `orgId` | `ID!` |  |
+
+Returns `[InferenceEndpoint!]!` · [InferenceEndpoint](/api/objects#inferenceendpoint).
+
 ## Swarm runtime (distinct from the agent chat resource below)
 
 ### swarmRun
@@ -165,6 +186,16 @@ Returns `SwarmRoster!` · [SwarmRoster](/api/objects#swarmroster).
 | `swarmId` | `String!` |  |
 
 Returns `SwarmRoom!` · [SwarmRoom](/api/objects#swarmroom).
+
+### swarmRoomRelayUrl
+
+The relay every swarm room of this deployment of the platform lives on
+(SWARM_ROOM_RELAY_URL; staging and local differ from production). No
+secret and no audit row: clients show it next to the join command
+without the audited swarmRoom read. Until 2026-10-06 the web app kept its
+own copy and showed production's host on staging.
+
+Returns `String!`.
 
 ### swarmRoomSecrets
 
@@ -410,6 +441,83 @@ Returns `[Chat!]!` · [Chat](/api/objects#chat).
 | `before` | `String` |  |
 
 Returns `[Message!]!` · [Message](/api/objects#message).
+
+## Deployments
+
+### listedHosts
+
+Hosts a deploy can be pinned to, with their live offers. Handles and
+capability labels only; never an operator's name.
+
+Returns `[ListedHost!]!` · [ListedHost](/api/objects#listedhost).
+
+### externalDeployment
+
+| Argument | Type | Description |
+|----------|------|-------------|
+| `id` | `ID!` |  |
+
+Returns `ExternalDeployment` · [ExternalDeployment](/api/objects#externaldeployment).
+
+### externalDeployments
+
+| Argument | Type | Description |
+|----------|------|-------------|
+| `serviceId` | `ID` |  |
+| `projectId` | `ID` |  |
+
+Returns `[ExternalDeployment!]!` · [ExternalDeployment](/api/objects#externaldeployment).
+
+### externalDeploymentByService
+
+| Argument | Type | Description |
+|----------|------|-------------|
+| `serviceId` | `ID!` |  |
+
+Returns `ExternalDeployment` · [ExternalDeployment](/api/objects#externaldeployment).
+
+### listedHostBilling
+
+The active organization's listed-host usage and card charges for one UTC
+month (default: the current one). Organization owner or admin only.
+
+| Argument | Type | Description |
+|----------|------|-------------|
+| `month` | `String` |  |
+
+Returns `ListedHostBilling!` · [ListedHostBilling](/api/objects#listedhostbilling).
+
+### orgProviderProfile
+
+Returns `OrgProviderProfile` · [OrgProviderProfile](/api/objects#orgproviderprofile).
+
+### externalProviderApplications
+
+Returns `[ExternalProviderApplication!]!` · [ExternalProviderApplication](/api/objects#externalproviderapplication).
+
+### externalProviderApplication
+
+| Argument | Type | Description |
+|----------|------|-------------|
+| `id` | `ID!` |  |
+
+Returns `ExternalProviderApplication` · [ExternalProviderApplication](/api/objects#externalproviderapplication).
+
+### externalProviderConformanceRun
+
+| Argument | Type | Description |
+|----------|------|-------------|
+| `id` | `ID!` |  |
+
+Returns `ExternalProviderConformanceRun` · [ExternalProviderConformanceRun](/api/objects#externalproviderconformancerun).
+
+### externalProviderStats
+
+| Argument | Type | Description |
+|----------|------|-------------|
+| `slug` | `String!` |  |
+
+Returns `ExternalProviderStats` · [ExternalProviderStats](/api/objects#externalproviderstats).
 
 ## Observability / APM
 

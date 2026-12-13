@@ -401,6 +401,46 @@ setting.
 
 Returns `RuntimeSecretReference!` · [RuntimeSecretReference](/api/objects#runtimesecretreference).
 
+### registerInferenceEndpoint
+
+Register (or re-register) a service as a model endpoint. OWNER/ADMIN of the
+organization. The URL is derived from the service; `token` is forwarded
+once for servers with their own bearer auth and never returned; `models`
+lists the ids by hand after INFERENCE_ENDPOINT_DISCOVERY_FAILED.
+Errors: INFERENCE_ENDPOINT_SERVICE_NOT_ACTIVE, INFERENCE_ENDPOINT_UNREACHABLE,
+INFERENCE_ENDPOINT_REJECTED, INFERENCE_ENDPOINT_DISCOVERY_FAILED,
+INFERENCE_ENDPOINT_SLUG_TAKEN, INFERENCE_ENDPOINT_INVALID, INFERENCE_UNAVAILABLE.
+
+| Argument | Type | Description |
+|----------|------|-------------|
+| `serviceId` | `ID!` |  |
+| `token` | `String` |  |
+| `models` | `[InferenceModelInput!]` · [InferenceModelInput](/api/inputs#inferencemodelinput) |  |
+
+Returns `InferenceEndpoint!` · [InferenceEndpoint](/api/objects#inferenceendpoint).
+
+### refreshInferenceEndpoint
+
+Re-run discovery on a registered endpoint (model list and status).
+OWNER/ADMIN of the active organization (X-Organization-Id).
+
+| Argument | Type | Description |
+|----------|------|-------------|
+| `id` | `ID!` |  |
+
+Returns `InferenceEndpoint!` · [InferenceEndpoint](/api/objects#inferenceendpoint).
+
+### unregisterInferenceEndpoint
+
+Remove a registered endpoint; its models leave the organization's
+catalog, the service is untouched. OWNER/ADMIN of the active organization.
+
+| Argument | Type | Description |
+|----------|------|-------------|
+| `id` | `ID!` |  |
+
+Returns `Boolean!`.
+
 ## Auth - SDK token exchange
 
 ### loginWithPersonalAccessToken
@@ -614,6 +654,99 @@ Returns a deployment object for the service's compute tier (provider-specific, n
 
 Returns `CompositeDeploymentResult!` · [CompositeDeploymentResult](/api/objects#compositedeploymentresult).
 
+## Deployments
+
+### deployToExternal
+
+| Argument | Type | Description |
+|----------|------|-------------|
+| `input` | `DeployToExternalInput!` · [DeployToExternalInput](/api/inputs#deploytoexternalinput) |  |
+
+Returns `ExternalDeployment!` · [ExternalDeployment](/api/objects#externaldeployment).
+
+### deleteExternalDeployment
+
+| Argument | Type | Description |
+|----------|------|-------------|
+| `id` | `ID!` |  |
+
+Returns `ExternalDeployment!` · [ExternalDeployment](/api/objects#externaldeployment).
+
+### requestProviderAccess
+
+| Argument | Type | Description |
+|----------|------|-------------|
+| `input` | `RequestProviderAccessInput!` · [RequestProviderAccessInput](/api/inputs#requestprovideraccessinput) |  |
+
+Returns `OrgProviderProfile!` · [OrgProviderProfile](/api/objects#orgproviderprofile).
+
+### acceptProviderTerms
+
+| Argument | Type | Description |
+|----------|------|-------------|
+| `version` | `String!` |  |
+
+Returns `OrgProviderProfile!` · [OrgProviderProfile](/api/objects#orgproviderprofile).
+
+### createProviderPayoutOnboardingLink
+
+Stripe Connect onboarding URL minted by the billing service; fails closed until that route exists.
+
+Returns `ProviderPayoutOnboardingLink!` · [ProviderPayoutOnboardingLink](/api/objects#providerpayoutonboardinglink).
+
+### createExternalProviderApplication
+
+| Argument | Type | Description |
+|----------|------|-------------|
+| `input` | `CreateExternalProviderApplicationInput!` · [CreateExternalProviderApplicationInput](/api/inputs#createexternalproviderapplicationinput) |  |
+
+Returns `ExternalProviderApplication!` · [ExternalProviderApplication](/api/objects#externalproviderapplication).
+
+### updateExternalProviderApplication
+
+| Argument | Type | Description |
+|----------|------|-------------|
+| `id` | `ID!` |  |
+| `input` | `UpdateExternalProviderApplicationInput!` · [UpdateExternalProviderApplicationInput](/api/inputs#updateexternalproviderapplicationinput) |  |
+
+Returns `ExternalProviderApplication!` · [ExternalProviderApplication](/api/objects#externalproviderapplication).
+
+### rotateExternalProviderSecret
+
+Mints or rotates the listing secret; the secret is returned once.
+
+| Argument | Type | Description |
+|----------|------|-------------|
+| `id` | `ID!` |  |
+
+Returns `RotatedProviderSecret!` · [RotatedProviderSecret](/api/objects#rotatedprovidersecret).
+
+### startExternalProviderConformanceRun
+
+| Argument | Type | Description |
+|----------|------|-------------|
+| `id` | `ID!` |  |
+| `profile` | `ConformanceProfile` · [ConformanceProfile](/api/enums#conformanceprofile) |  |
+
+Returns `ExternalProviderConformanceRun!` · [ExternalProviderConformanceRun](/api/objects#externalproviderconformancerun).
+
+### submitExternalProviderApplication
+
+| Argument | Type | Description |
+|----------|------|-------------|
+| `id` | `ID!` |  |
+| `note` | `String` |  |
+
+Returns `ExternalProviderApplication!` · [ExternalProviderApplication](/api/objects#externalproviderapplication).
+
+### withdrawExternalProviderApplication
+
+| Argument | Type | Description |
+|----------|------|-------------|
+| `id` | `ID!` |  |
+
+Returns `ExternalProviderApplication!` · [ExternalProviderApplication](/api/objects#externalproviderapplication).
+
 ## Service environment variables
 
 ### setServiceEnvVar
@@ -751,25 +884,43 @@ Returns `FeedbackReport!` · [FeedbackReport](/api/objects#feedbackreport).
 
 ### beginGithubInstallationClaim
 
-Begin a one-use GitHub user-authorization proof bound to the caller, AF
-organization, and exact installation id returned by GitHub's setup URL.
+Begin a one-use GitHub user-authorization proof bound to the caller and AF
+organization. With installationId (GitHub's setup redirect) the claim is
+bound to that exact installation. Without it, the OAuth leg discovers the
+installations the GitHub user can access ("Link an existing installation")
+and linkGithubInstallation consumes the claim for the one the user picks.
 
 | Argument | Type | Description |
 |----------|------|-------------|
-| `installationId` | `String!` |  |
+| `installationId` | `String` |  |
 | `orgId` | `ID` |  |
 
 Returns `GithubInstallationClaim!` · [GithubInstallationClaim](/api/objects#githubinstallationclaim).
 
 ### syncGithubInstallation
 
-Create or grant an installation only after exchanging a GitHub user OAuth
-code and proving that user can access the exact App installation.
+Exchange the GitHub user OAuth code for the claim selected by state.
+Bound claim: proves the user can access the exact App installation, then
+creates or grants it. Discovery claim: records the installations the user
+can access; links it at once when there is exactly one, otherwise returns
+candidates for linkGithubInstallation.
 
 | Argument | Type | Description |
 |----------|------|-------------|
 | `state` | `String!` |  |
 | `code` | `String!` |  |
+
+Returns `GithubInstallationSyncResult!` · [GithubInstallationSyncResult](/api/objects#githubinstallationsyncresult).
+
+### linkGithubInstallation
+
+Consume a discovery claim for one of the installations its OAuth leg
+proved the GitHub user can access.
+
+| Argument | Type | Description |
+|----------|------|-------------|
+| `state` | `String!` |  |
+| `installationId` | `String!` |  |
 
 Returns `GithubInstallationSyncResult!` · [GithubInstallationSyncResult](/api/objects#githubinstallationsyncresult).
 
@@ -823,6 +974,17 @@ Trigger a new build. With no sha, builds the tip of the tracked branch (default 
 | `sha` | `String` |  |
 
 Returns `BuildJob!` · [BuildJob](/api/objects#buildjob).
+
+### updateGithubServiceRootDirectory
+
+Change the monorepo root directory of a service that is already connected to a GitHub repo. Same rules as ConnectGithubRepoInput.rootDirectory: a relative path inside the repo, no leading slash, no ".." segments (INVALID_ROOT_DIRECTORY); null, "" or "." mean the repo root. Takes effect on the next build: call redeployGithubService or push a commit afterwards. NOT_CONNECTED when the service has no repo yet.
+
+| Argument | Type | Description |
+|----------|------|-------------|
+| `serviceId` | `ID!` |  |
+| `rootDirectory` | `String` |  |
+
+Returns `Service!` · [Service](/api/objects#service).
 
 
 † Some fields, arguments or return types are omitted from this page: provider-specific ones, or ones that belong to retired or admin-only surfaces.

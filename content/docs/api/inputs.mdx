@@ -36,6 +36,7 @@ that don't need a specialized AFFunction or Site record.
 | `type` | `ServiceType` · [ServiceType](/api/enums#servicetype) |  |
 | `templateId` | `String` |  |
 | `flavor` | `String` | Catalog flow discriminator. One of 'docker' \| 'server' \| 'function' \| 'template' \| 'github' \| 'swarm'. Validated server-side; rejected if any other value. Immutable post-creation. 'swarm' defaults type to VM. |
+| `swarmKind` | `String` | Only with flavor 'swarm': 'agent' (an Alternate Agent) or 'team' (a Swarm). Any other value, or any value with another flavor, is refused with BAD_USER_INPUT. Immutable post-creation. |
 | `dockerImage` | `String` |  |
 | `containerPort` | `Int` |  |
 
@@ -59,6 +60,51 @@ update against: the user must redeploy to pick the new values up.
 | `volumes` | `JSON` | Persistent volumes for raw Docker images. Pass an empty array to clear all volumes; pass null to leave unchanged. Each volume requires "name" (lowercase letters/digits/hyphen, max 31 chars), "mountPath" (absolute, no trailing slash), and "size" (e.g. "5Gi", "100Mi"). Max 4 per service. Templates ignore this field. |
 | `healthProbe` | `JSON` | Optional application HTTP health probe. Pass null to remove the probe; pass an object to set/replace it. Required key: path (must start with "/"). Optional keys: port (1-65535), expectStatus (HTTP code, default 200), intervalSec (default 30, clamped 10-3600), timeoutSec (default 5, clamped 1-30). |
 | `failoverPolicy` | `JSON` | Optional health-aware auto-failover policy. Pass null to remove the policy; pass an object to set/replace it. Required key: enabled (boolean). Optional keys: maxAttempts (default 3, clamped 1-10), windowHours (default 24, clamped 1-720). Refused on services with persistent volumes: that combination would silently lose data on a failover event. |
+
+## Listed hosts (external providers, AF provider protocol v1)
+
+### RequestProviderAccessInput
+
+| Field | Type | Description |
+|-------|------|-------------|
+| `contactEmail` | `String!` |  |
+| `country` | `String` |  |
+| `hardwareNote` | `String` |  |
+| `requestNote` | `String` |  |
+
+### ExternalProviderListingInput
+
+| Field | Type | Description |
+|-------|------|-------------|
+| `name` | `String` |  |
+| `slug` | `String` |  |
+| `topology` | `String` | centralized \| decentralized |
+| `description` | `String` |  |
+
+### CreateExternalProviderApplicationInput
+
+| Field | Type | Description |
+|-------|------|-------------|
+| `listing` | `ExternalProviderListingInput!` · [ExternalProviderListingInput](/api/inputs#externalproviderlistinginput) |  |
+| `baseUrl` | `String!` | https base URL of the AF Provider Protocol endpoint. |
+
+### UpdateExternalProviderApplicationInput
+
+| Field | Type | Description |
+|-------|------|-------------|
+| `listing` | `ExternalProviderListingInput` · [ExternalProviderListingInput](/api/inputs#externalproviderlistinginput) |  |
+| `baseUrl` | `String` |  |
+
+### DeployToExternalInput
+
+| Field | Type | Description |
+|-------|------|-------------|
+| `serviceId` | `ID!` |  |
+| `hostHandle` | `String!` | The listed host's handle (from listedHosts). |
+| `offerId` | `String` | The host's offer id (from listedHosts.offers). Omitted (P5): the cheapest in-stock offer that fits the service (CPU, memory, storage, GPU) is picked. |
+| `policy` | `DeploymentPolicyInput` · [DeploymentPolicyInput](/api/inputs#deploymentpolicyinput) |  |
+| `resourceOverrides` | `ResourceOverrideInput` · [ResourceOverrideInput](/api/inputs#resourceoverrideinput) | Only the GPU constraint is consulted (units / model must fit the offer). |
+| `baseImage` | `String` | Optional base Docker image for raw services (e.g. ubuntu:24.04). |
 
 ## Domain registration / purchase
 
@@ -599,4 +645,16 @@ Service compute config the same way the Deploy button would.
 | `rootDirectory` | `String` |  |
 | `buildCommand` | `String` |  |
 | `startCommand` | `String` |  |
+
+## Custom model endpoints (cm3, 2026-10-07)
+
+### InferenceModelInput
+
+A model listed by hand when the server has no GET /v1/models.
+
+| Field | Type | Description |
+|-------|------|-------------|
+| `upstreamId` | `String!` |  |
+| `label` | `String` |  |
+| `id` | `String` | Optional slug-safe alias; derived from upstreamId when omitted. |
 

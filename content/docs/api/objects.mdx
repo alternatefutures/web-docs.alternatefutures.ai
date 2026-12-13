@@ -141,6 +141,7 @@ stay end-to-end encrypted and opaque to the platform.
 | `slug` | `String!` |  |
 | `projectId` | `ID!` |  |
 | `flavor` | `String` | Create-time discriminator describing the catalog flow that produced this service. One of 'docker' \| 'server' \| 'function' \| 'template' \| 'github' \| 'swarm'. Null on legacy rows; the web app falls through to 'docker' for VM rows and 'function' for FUNCTION rows. Immutable after creation. 'swarm' (item D, 2026-09-18) marks the runtime service of ONE swarm, named after the team; it deploys only through deploySwarmRuntime. |
+| `swarmKind` | `String` | Which New Service card made a flavor-'swarm' service (2026-10-04): 'agent' for an Alternate Agent (one agent carrying the service name), 'team' for a Swarm. Null on rows created before the field existed or by the CLI, and on every other flavor. Set at create, immutable. The web reads it together with the newest saved spec to present the service as an agent or a team: with a spec, one agent in a sequential or loop shape is an agent unless the kind is 'team'; without a spec, the kind decides. So an agent whose first version never registered (compile unavailable) still opens as an agent instead of a team with an empty draft. |
 | `swarmId` | `String` | The swarm this service hosts, or null. Resolution order: the bound swarm (SwarmDeploymentBinding by serviceId) → the swarm of an in-flight deploy claim → the service name when flavor is 'swarm' and nothing has deployed yet. Legacy 'swarm-runtime-\<team>' docker rows resolve through the binding, so every swarm service answers this. |
 | `spend` | `ServiceSpend!` · [ServiceSpend](/api/objects#servicespend) | Lifetime spend attributed to this service: compute from the settled per-deployment totals this API keeps (escrow consumed, hourly totals), inference from the org usage-log rows stamped with this serviceId by a deploy-minted token. Resolved on demand (one auth call): never select it in list queries. |
 | `templateId` | `ID` |  |
@@ -152,13 +153,17 @@ stay end-to-end encrypted and opaque to the platform.
 | `failoverPolicy` | `JSON` | Optional health-aware auto-failover policy. Shape: JSON object with enabled (boolean), maxAttempts (default 3, clamped 1-10), and windowHours (default 24, clamped 1-720). When enabled, the sweeper redeploys to a different provider on provider-side failures rather than plain-closing the deployment. Refused for services with persistent volumes (data-loss risk) and for application-side failures. |
 | `failoverHistory` | `FailoverHistory` · [FailoverHistory](/api/objects#failoverhistory) | Live failover history derived from this service's deployment chain. Null when no failover has ever fired for this service. |
 | `internalHostname` | `String` |  |
-| `hostnames` | `[String!]!` | Public hostnames this service answers on through the platform proxy: the generated \<slug>-app and \<slug>-agent names under the deploy domain plus any operator-managed custom domain routed to this slug. Exactly the accept list its the standard compute tier SDL carries. |
+| `hostnames` | `[String!]!` | Public hostnames this service answers on through the platform proxy: the generated \<slug>-app and \<slug>-agent names under the deploy domain plus any operator-managed custom domain routed to this slug, the accept list a generated manifest carries. While a deployment whose manifest does not accept a generated name serves the service (a custom manifest), that name is left out: the edge would answer it with a 404 page. |
 | `createdByUserId` | `ID` |  |
 | `parentServiceId` | `ID` |  |
 | `sdlServiceName` | `String` |  |
 | `shutdownPriority` | `Int!` |  |
 | `createdAt` | `Date!` |  |
 | `updatedAt` | `Date!` |  |
+| `externalDeployments` | `[ExternalDeployment!]!` · [ExternalDeployment](/api/objects#externaldeployment) |  |
+| `externalDeploymentCount` | `Int!` |  |
+| `activeExternalDeployment` | `ExternalDeployment` · [ExternalDeployment](/api/objects#externaldeployment) |  |
+| `latestDeployment` | `ServiceLatestDeployment` · [ServiceLatestDeployment](/api/objects#servicelatestdeployment) | The newest deployment row across every provider, whatever its status (failed, suspended, closed and awaiting-region rows included). The workspace card derives its state from it when nothing is live, so a failed or suspended service reads the same on the card and in the panel. |
 | `metrics` | `ServiceDeploymentMetrics!` · [ServiceDeploymentMetrics](/api/objects#servicedeploymentmetrics) |  |
 | `envVars` | `[ServiceEnvVar!]!` · [ServiceEnvVar](/api/objects#serviceenvvar) |  |
 | `ports` | `[ServicePort!]!` · [ServicePort](/api/objects#serviceport) |  |
@@ -179,6 +184,7 @@ stay end-to-end encrypted and opaque to the platform.
 | `lastBuildSha` | `String` | Most recent built commit SHA. Null until the first build succeeds. |
 | `lastBuildStatus` | `String` | One of 'PENDING' \| 'RUNNING' \| 'SUCCEEDED' \| 'FAILED' \| 'CANCELED' or null. |
 | `lastBuildAt` | `Date` |  |
+| `activeDeployment` | `Deployment` · [Deployment](/api/objects#deployment) | Provider-agnostic accessor for the live deployment. Returns the first non-terminal deployment across the provider registry, using each provider's descriptor.liveStatuses + pendingStatuses set. |
 | † | | Some fields omitted |
 
 ## Service deployment metrics
@@ -222,6 +228,7 @@ Extensible: new scalar fields can be added without reshaping clients.
 | `succeededCount` | `Int!` | Attempts that reached ACTIVE. |
 | `failedCount` | `Int!` | Attempts that reached a terminal failure. |
 | `activeCount` | `Int!` | Deployments live right now across all providers. |
+| `externalCount` | `Int!` | Rows on every listed host (external provider) together. |
 | `lastDeployedAt` | `String` | ISO-8601 timestamp of the most recent deploy attempt, or null. |
 | `lastDeployTrigger` | `String` | Trigger of the most recent deploy attempt (MANUAL, RETRY, FAILOVER, …). |
 | † | | Some fields omitted |
@@ -316,6 +323,19 @@ deployments within the configured window (used for cap enforcement).
 | `windowHours` | `Int!` |  |
 | `chain` | `[FailoverAttempt!]!` · [FailoverAttempt](/api/objects#failoverattempt) |  |
 
+### ServiceLatestDeployment
+
+The newest deployment row of a service across every provider, whatever its
+status. Identity and status only; the provider's own type carries the rest.
+
+| Field | Type | Description |
+|-------|------|-------------|
+| `id` | `ID!` |  |
+| `provider` | `String!` |  |
+| `status` | `String!` |  |
+| `createdAt` | `Date!` |  |
+| `updatedAt` | `Date!` |  |
+
 ## Service links (inter-service connections)
 
 ### ServiceLink
@@ -330,6 +350,297 @@ deployments within the configured window (used for cap enforcement).
 | `alias` | `String` |  |
 | `createdAt` | `Date!` |  |
 | `updatedAt` | `Date!` |  |
+
+## Listed hosts (external providers, AF provider protocol v1)
+
+### ExternalDeployment
+
+A deployment on a listed host: an operator that implements the AF Provider
+Protocol and was accepted through the provider wizard. Customers never see
+the operator's name: `hostHandle` is a stable pseudonym and `hostLabel` a
+capability label ("GPU · eu · 1 × 24 GB class"). Usage is charged on the
+host's own payment rail, never debited from the credit wallet.
+
+| Field | Type | Description |
+|-------|------|-------------|
+| `id` | `ID!` |  |
+| `name` | `String!` |  |
+| `status` | `ExternalDeploymentStatus!` · [ExternalDeploymentStatus](/api/enums#externaldeploymentstatus) |  |
+| `errorMessage` | `String` |  |
+| `hostHandle` | `String!` | The host's pseudonymous handle (e.g. host-a3); never a name. |
+| `hostLabel` | `String!` | Capability label for the host and offer; never a name. |
+| `offerId` | `String!` |  |
+| `region` | `String` |  |
+| `gpuModel` | `String` |  |
+| `gpuCount` | `Int!` |  |
+| `offerCpu` | `Float` | The offer's CPU cores as snapshotted at deploy time (P5; for the hardware tiles). |
+| `offerMemoryGiB` | `Float` | The offer's memory in GiB as snapshotted at deploy time. |
+| `offerStorageGiB` | `Float` | The offer's storage in GiB as snapshotted at deploy time. |
+| `offerGpuMemoryGiB` | `Float` | The offer's GPU memory in GiB as snapshotted at deploy time. |
+| `publicUrl` | `String` | The public endpoint the platform forwards \<slug>-app traffic to. |
+| `serviceUrls` | `JSON` | Every endpoint the host reported: [\{ port, url }]. |
+| `envKeys` | `[String!]` |  |
+| `isTest` | `Boolean!` |  |
+| `costPerHour` | `Float` | Customer price per hour (USD): the rate snapshotted at deploy time. |
+| `costPerDay` | `Float` |  |
+| `costPerMonth` | `Float` |  |
+| `totalAccruedCents` | `Int!` | Customer cents accrued so far (charged on the host's rail, not the wallet). |
+| `stopReason` | `ExternalStopReason` · [ExternalStopReason](/api/enums#externalstopreason) |  |
+| `stoppedAt` | `Date` |  |
+| `activeStartedAt` | `Date` |  |
+| `lastBilledAt` | `Date` |  |
+| `activeSince` | `Date` | Earliest activeStartedAt across the retry / resume chain. |
+| `workloadKind` | `String!` |  |
+| `minimumBillableRuntimeMinutes` | `Int!` |  |
+| `retryCount` | `Int!` |  |
+| `parentDeploymentId` | `String` |  |
+| `resumedFromId` | `String` |  |
+| `serviceId` | `ID!` |  |
+| `service` | `Service!` · [Service](/api/objects#service) |  |
+| `policy` | `DeploymentPolicy` · [DeploymentPolicy](/api/objects#deploymentpolicy) |  |
+| `createdAt` | `Date!` |  |
+| `updatedAt` | `Date!` |  |
+
+### ListedHostOffer
+
+A listed host's priced offer (its catalog). Every field copied from the
+host's answer is nullable (Phase 102).
+
+| Field | Type | Description |
+|-------|------|-------------|
+| `offerId` | `String!` |  |
+| `region` | `String` |  |
+| `regionBucket` | `String` | Curated region bucket (us-east \| us-west \| eu \| asia) when the host's region resolved to one. |
+| `cpu` | `Float` |  |
+| `memoryGiB` | `Float` |  |
+| `storageGiB` | `Float` |  |
+| `gpuModel` | `String` |  |
+| `gpuCount` | `Int` |  |
+| `gpuMemoryGiB` | `Float` |  |
+| `pricePerHourUsd` | `Float` | Price per hour in USD before the organization's plan markup. |
+| `available` | `Int` |  |
+| `label` | `String!` | Capability label for this offer; never a name. |
+
+### ListedHost
+
+A host a customer may pin a deploy to (Advanced → Choose a listed host).
+Identified by a pseudonymous handle and capability labels only.
+
+| Field | Type | Description |
+|-------|------|-------------|
+| `handle` | `String!` |  |
+| `label` | `String!` |  |
+| `hardware` | `String!` | cpu \| gpu \| both |
+| `topology` | `String!` | centralized \| decentralized |
+| `regions` | `[String!]!` |  |
+| `supportsPersistentStorage` | `Boolean!` |  |
+| `supportsLogs` | `Boolean!` |  |
+| `offers` | `[ListedHostOffer!]!` · [ListedHostOffer](/api/objects#listedhostoffer) | Live offers; empty when the host's catalog cannot be read right now. |
+| `acceptingDeployments` | `Boolean!` | False when the host cannot take a new deployment right now (paused, unreachable, at capacity). |
+
+### ListedHostUsageLine
+
+Usage on a listed host as the organization's own record: one line per
+host, service and status. Listed-host usage is charged to the card on
+file and never touches the credit wallet, so it appears nowhere else.
+The host is a pseudonymous handle plus a capability label, never a name.
+
+| Field | Type | Description |
+|-------|------|-------------|
+| `id` | `ID!` |  |
+| `hostHandle` | `String!` |  |
+| `hostLabel` | `String!` |  |
+| `serviceId` | `ID` |  |
+| `serviceName` | `String` | The service's name when the usage accrued (kept after the service is deleted). |
+| `serviceDeleted` | `Boolean!` |  |
+| `status` | `ListedHostUsageStatus!` · [ListedHostUsageStatus](/api/enums#listedhostusagestatus) |  |
+| `hours` | `Float!` |  |
+| `amountCents` | `Int!` |  |
+| `periodStart` | `String!` |  |
+| `periodEnd` | `String!` |  |
+
+### ListedHostCharge
+
+One charge on the organization's card for listed-host usage.
+
+| Field | Type | Description |
+|-------|------|-------------|
+| `id` | `ID!` |  |
+| `hostHandle` | `String!` |  |
+| `status` | `ListedHostChargeStatus!` · [ListedHostChargeStatus](/api/enums#listedhostchargestatus) |  |
+| `amountCents` | `Int!` |  |
+| `periodStart` | `String!` |  |
+| `periodEnd` | `String!` |  |
+| `createdAt` | `String!` |  |
+| `paidAt` | `String` |  |
+| `lastAttemptAt` | `String` |  |
+| `attempts` | `Int!` |  |
+| `exhausted` | `Boolean!` |  |
+| `statementDescriptor` | `String` | What the card statement reads. |
+
+### ListedHostBillingTotals
+
+| Field | Type | Description |
+|-------|------|-------------|
+| `unbilledCents` | `Int!` |  |
+| `chargedCents` | `Int!` |  |
+| `voidCents` | `Int!` |  |
+| `hours` | `Float!` |  |
+
+### ListedHostBilling
+
+| Field | Type | Description |
+|-------|------|-------------|
+| `month` | `String!` | YYYY-MM (UTC). |
+| `hasAny` | `Boolean!` | The organization has listed-host usage in any month. |
+| `earliestMonth` | `String` |  |
+| `usage` | `[ListedHostUsageLine!]!` · [ListedHostUsageLine](/api/objects#listedhostusageline) |  |
+| `charges` | `[ListedHostCharge!]` · [ListedHostCharge](/api/objects#listedhostcharge) | Null when the billing service did not answer; the usage is still listed. |
+| `totals` | `ListedHostBillingTotals!` · [ListedHostBillingTotals](/api/objects#listedhostbillingtotals) |  |
+
+### OrgProviderProfile
+
+The organization's provider category ("Become a provider"). Staff approve
+a REQUESTED profile into ENABLED before any listing can exist.
+
+| Field | Type | Description |
+|-------|------|-------------|
+| `orgId` | `ID!` |  |
+| `status` | `OrgProviderStatus!` · [OrgProviderStatus](/api/enums#orgproviderstatus) |  |
+| `contactEmail` | `String!` |  |
+| `country` | `String` |  |
+| `hardwareNote` | `String` |  |
+| `requestNote` | `String` |  |
+| `termsVersion` | `String` |  |
+| `termsAcceptedAt` | `Date` |  |
+| `decidedAt` | `Date` |  |
+| `declineReason` | `String` |  |
+| `suspendReason` | `String` |  |
+| `canRequestAgainAt` | `Date` | When a declined organization may request again (30 days after the decision). |
+| `payout` | `ProviderPayoutStatus` · [ProviderPayoutStatus](/api/objects#providerpayoutstatus) | The org's payout account as the billing service reports it (P2b). Null until the org is ENABLED, when no account exists yet, or when the billing service cannot answer. refresh: true re-reads it from Stripe (the return from hosted onboarding).Arguments: `refresh: Boolean`. |
+| `createdAt` | `Date!` |  |
+| `updatedAt` | `Date!` |  |
+
+### ProviderPayoutStatus
+
+Read-only payout account flags for the Provider section's Get paid card.
+
+| Field | Type | Description |
+|-------|------|-------------|
+| `chargesEnabled` | `Boolean!` |  |
+| `payoutsEnabled` | `Boolean!` |  |
+| `detailsSubmitted` | `Boolean!` |  |
+| `updatedAt` | `Date` |  |
+
+### ApplicationDecisionReason
+
+| Field | Type | Description |
+|-------|------|-------------|
+| `code` | `String!` | ENDPOINT_UNSTABLE \| PRICING_OUT_OF_RANGE \| IDENTITY_UNVERIFIED \| TERMS \| OTHER |
+| `text` | `String` |  |
+
+### ExternalProviderApplication
+
+One listing's onboarding. The name and description are operator- and
+staff-facing only; customers see the host handle and capability labels.
+
+| Field | Type | Description |
+|-------|------|-------------|
+| `id` | `ID!` |  |
+| `orgId` | `ID!` |  |
+| `state` | `ExternalProviderApplicationState!` · [ExternalProviderApplicationState](/api/enums#externalproviderapplicationstate) |  |
+| `name` | `String!` |  |
+| `slug` | `String!` |  |
+| `topology` | `String!` | centralized \| decentralized |
+| `description` | `String` |  |
+| `baseUrl` | `String!` |  |
+| `manifest` | `JSON` | The manifest fetched by the last test run (C01/C02). |
+| `manifestHash` | `String` |  |
+| `catalog` | `JSON` | The catalog fetched by the last test run (C04). |
+| `hasSecret` | `Boolean!` | True once a secret was generated; the secret itself is shown once at generation. |
+| `secretRotatedAt` | `Date` |  |
+| `submittedNote` | `String` |  |
+| `submittedAt` | `Date` |  |
+| `reviewStartedAt` | `Date` |  |
+| `decision` | `String` | accepted \| rejected |
+| `decisionReasons` | `[ApplicationDecisionReason!]` · [ApplicationDecisionReason](/api/objects#applicationdecisionreason) |  |
+| `decidedAt` | `Date` |  |
+| `hostHandle` | `String` | Pseudonymous customer-facing handle once a candidate row exists; never a name. |
+| `providerStatus` | `ExternalProviderStatus` · [ExternalProviderStatus](/api/enums#externalproviderstatus) |  |
+| `latestRun` | `ExternalProviderConformanceRun` · [ExternalProviderConformanceRun](/api/objects#externalproviderconformancerun) |  |
+| `runs` | `[ExternalProviderConformanceRun!]!` · [ExternalProviderConformanceRun](/api/objects#externalproviderconformancerun) | Arguments: `limit: Int`. |
+| `canSubmit` | `Boolean!` | True when a passed test run from the last 7 days matches the current manifest. |
+| `createdAt` | `Date!` |  |
+| `updatedAt` | `Date!` |  |
+
+### ExternalProviderConformanceRun
+
+One execution of the conformance suite (18 checks). Queued runs are
+PENDING until the platform promotes them under its global cap.
+
+| Field | Type | Description |
+|-------|------|-------------|
+| `id` | `ID!` |  |
+| `applicationId` | `ID!` |  |
+| `profile` | `ConformanceProfile!` · [ConformanceProfile](/api/enums#conformanceprofile) |  |
+| `verdict` | `ConformanceVerdict!` · [ConformanceVerdict](/api/enums#conformanceverdict) |  |
+| `manifestHash` | `String` |  |
+| `startedAt` | `Date!` | When the run was queued. |
+| `runningAt` | `Date` | When the run started executing. |
+| `finishedAt` | `Date` |  |
+| `currentCheckId` | `String` |  |
+| `errorCode` | `String` |  |
+| `errorMessage` | `String` |  |
+| `invalidatedAt` | `Date` | Set when the listing changed after this run; a current run is needed to submit. |
+| `summary` | `JSON` | durationMs, passed, failed, skipped, requiredFailed, deployToActiveMs, statusP95Ms, leftovers |
+| `checks` | `[ExternalProviderConformanceCheck!]!` · [ExternalProviderConformanceCheck](/api/objects#externalproviderconformancecheck) |  |
+
+### ExternalProviderConformanceCheck
+
+| Field | Type | Description |
+|-------|------|-------------|
+| `id` | `ID!` |  |
+| `checkId` | `String!` | C01 .. C18 |
+| `name` | `String!` | manifest.reachable, auth.enforced, deploy.lifecycle, ... |
+| `required` | `Boolean!` |  |
+| `verdict` | `ConformanceVerdict!` · [ConformanceVerdict](/api/enums#conformanceverdict) |  |
+| `startedAt` | `Date` |  |
+| `finishedAt` | `Date` |  |
+| `durationMs` | `Int` |  |
+| `errorCode` | `String` |  |
+| `errorMessage` | `String` |  |
+| `evidence` | `JSON` | Redacted request and response excerpts (4 KiB each), notes and metrics. |
+
+### RotatedProviderSecret
+
+| Field | Type | Description |
+|-------|------|-------------|
+| `applicationId` | `ID!` |  |
+| `secret` | `String!` | Shown once; the platform stores it encrypted and never returns it again. |
+| `rotatedAt` | `Date!` |  |
+| `state` | `ExternalProviderApplicationState!` · [ExternalProviderApplicationState](/api/enums#externalproviderapplicationstate) |  |
+
+### ProviderPayoutOnboardingLink
+
+| Field | Type | Description |
+|-------|------|-------------|
+| `url` | `String!` |  |
+| `expiresAt` | `Date` |  |
+
+### ExternalProviderStats
+
+Once a listing is a provider row: live deployments and this calendar month's accruals.
+
+| Field | Type | Description |
+|-------|------|-------------|
+| `slug` | `String!` |  |
+| `hostHandle` | `String!` |  |
+| `status` | `ExternalProviderStatus!` · [ExternalProviderStatus](/api/enums#externalproviderstatus) |  |
+| `activeDeployments` | `Int!` |  |
+| `monthHours` | `Float!` |  |
+| `monthChargedCents` | `Int!` |  |
+| `monthFeeCents` | `Int!` |  |
+| `monthRawCents` | `Int!` |  |
 
 ## Deployment health (live container status)
 
@@ -780,6 +1091,27 @@ measurement was ACTIVE in the org's allowlist at registration time.
 | `periodStart` | `Date!` |  |
 | `periodEnd` | `Date!` |  |
 
+## Deployment policy (budget, GPU, runtime constraints)
+
+### DeploymentPolicy
+
+| Field | Type | Description |
+|-------|------|-------------|
+| `id` | `ID!` |  |
+| `acceptableGpuModels` | `[String!]!` |  |
+| `gpuUnits` | `Int` |  |
+| `gpuVendor` | `String` |  |
+| `maxBudgetUsd` | `Float` |  |
+| `maxMonthlyUsd` | `Float` |  |
+| `runtimeMinutes` | `Int` |  |
+| `expiresAt` | `Date` |  |
+| `reservedCents` | `Int!` |  |
+| `stopReason` | `PolicyStopReason` · [PolicyStopReason](/api/enums#policystopreason) |  |
+| `stoppedAt` | `Date` |  |
+| `totalSpentUsd` | `Float!` |  |
+| `createdAt` | `Date!` |  |
+| `updatedAt` | `Date!` |  |
+
 ## Templates
 
 ### TemplateEnvVar
@@ -863,6 +1195,8 @@ measurement was ACTIVE in the org's allowlist at registration time.
 | `repoUrl` | `String!` |  |
 | `dockerImage` | `String!` |  |
 | `requiresTee` | `Boolean!` | True when the template only runs on confidential compute (TEE): deploys to non-TEE providers are refused server-side (TEMPLATE_REQUIRES_TEE). The UI preselects the Confidential compute mode for these. |
+| `gpuDriverFloor` | `Int` | Lowest NVIDIA driver branch the template's engine runs its GPU backend on (e.g. 550 for the Ollama templates); null = no floor. Every GPU pick path refuses hosts below it before spend, and the availability feeds take it as `?minDriver=` so the deploy form never offers such a pick. |
+| `gpuMemoryFloorGb` | `Int` | Smallest per-GPU memory (GB) the engine's default model runs on (24 for the 27B models); null = undeclared. The availability feeds take it as `?minVramGb=`; with no GPU picked the cheapest card that fits wins. |
 | `serviceType` | `String!` |  |
 | `envVars` | `[TemplateEnvVar!]!` · [TemplateEnvVar](/api/objects#templateenvvar) |  |
 | `resources` | `TemplateResources!` · [TemplateResources](/api/objects#templateresources) |  |
@@ -1463,12 +1797,26 @@ so the editor shows that version read-only and points at the CLI.
 | `state` | `String!` |  |
 | `expiresAt` | `Date!` |  |
 
+### GithubInstallationCandidate
+
+An installation the signed-in GitHub user can access, offered by the
+"Link an existing installation" flow before the one-use claim is consumed.
+
+| Field | Type | Description |
+|-------|------|-------------|
+| `installationId` | `String!` | GitHub-side numeric installation id (String to avoid Int32 overflow). |
+| `accountLogin` | `String!` |  |
+| `accountType` | `String!` |  |
+| `targetType` | `String!` |  |
+| `alreadyLinked` | `Boolean!` | True when the claim's AF organization already has access to this installation. |
+
 ### GithubInstallationSyncResult
 
 | Field | Type | Description |
 |-------|------|-------------|
-| `installation` | `GithubInstallation!` · [GithubInstallation](/api/objects#githubinstallation) |  |
+| `installation` | `GithubInstallation` · [GithubInstallation](/api/objects#githubinstallation) | The linked installation. Null while a discovery claim still waits for the user to pick one of candidates. |
 | `organizationId` | `ID!` |  |
+| `candidates` | `[GithubInstallationCandidate!]!` · [GithubInstallationCandidate](/api/objects#githubinstallationcandidate) | Installations the GitHub user can access (discovery claims only). Empty once an installation is linked. |
 
 ### BuildJob
 
@@ -1526,6 +1874,65 @@ rather than the picker.
 | `recentBidCount` | `Int!` | Bid observations from this region in the last 24h. |
 | `medianPrices` | `RegionMedianPrices!` · [RegionMedianPrices](/api/objects#regionmedianprices) |  |
 | `confidence` | `RegionConfidence!` · [RegionConfidence](/api/enums#regionconfidence) |  |
+
+## Provider-agnostic deployment union
+
+### Deployment
+
+One of: [ExternalDeployment](/api/objects#externaldeployment).
+
+## Custom model endpoints (cm3, 2026-10-07)
+
+### InferenceEndpointModel
+
+One model a registered endpoint serves.
+
+| Field | Type | Description |
+|-------|------|-------------|
+| `id` | `String!` | Full id to request through the proxy: custom/\<slug>:\<model>. |
+| `model` | `String!` | Slug-safe alias (the last segment of a Hugging Face repo id, otherwise the server's own id). |
+| `upstreamId` | `String!` | What the server reported and what goes on the wire. |
+| `label` | `String!` |  |
+
+### InferenceEndpoint
+
+A registered endpoint as the proxy holds it. The bearer token, when one was
+stored, is never returned (hasToken only).
+
+| Field | Type | Description |
+|-------|------|-------------|
+| `id` | `ID!` |  |
+| `organizationId` | `ID!` |  |
+| `slug` | `String!` |  |
+| `label` | `String!` |  |
+| `baseUrl` | `String!` |  |
+| `serviceId` | `ID!` |  |
+| `projectId` | `ID` |  |
+| `status` | `String!` | healthy \| unreachable \| stopped |
+| `hasToken` | `Boolean!` |  |
+| `models` | `[InferenceEndpointModel!]!` · [InferenceEndpointModel](/api/objects#inferenceendpointmodel) |  |
+| `lastProbeAt` | `String` |  |
+| `lastError` | `String` |  |
+| `createdAt` | `String!` |  |
+| `updatedAt` | `String!` |  |
+
+### InferenceEndpointCandidate
+
+A service of the organization that can be registered: it has an ACTIVE
+deployment. Whether it actually speaks the OpenAI API is decided by the
+registration probe, not here.
+
+| Field | Type | Description |
+|-------|------|-------------|
+| `serviceId` | `ID!` |  |
+| `name` | `String!` |  |
+| `slug` | `String!` |  |
+| `projectId` | `ID!` |  |
+| `projectName` | `String!` |  |
+| `templateId` | `String` |  |
+| `url` | `String!` | The base URL a registration would store (the service's public -app hostname plus /v1). |
+| `registered` | `Boolean!` |  |
+| `endpointId` | `ID` |  |
 
 ## Scalars
 

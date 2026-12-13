@@ -29,8 +29,17 @@ deploy from the web app only; the CLI does not support them yet.
 | [GPU Instance](#gpu-instance) | `gpu-instance` | AI and machine learning | web app or CLI | 1 × NVIDIA | 8 | 32Gi | 10Gi |
 | [Clawd Bot (OpenClaw)](#clawd-bot-openclaw) | `openclaw-gateway` | AI and machine learning | web app or CLI | no | 1 | 2Gi | 2Gi |
 | [Ollama GPU](#ollama-gpu) | `ollama-gpu` | AI and machine learning | web app or CLI | 1 × NVIDIA | 4 | 16Gi | 10Gi |
+| [Qwen3.8 27B](#qwen3-8-27b) | `qwen3.8-27b` | AI and machine learning | web app or CLI | 1 × NVIDIA | 4 | 16Gi | 10Gi |
+| [gpt-oss 20B](#gpt-oss-20b) | `gpt-oss-20b` | AI and machine learning | web app or CLI | 1 × NVIDIA | 4 | 16Gi | 10Gi |
 | [Jupyter ML Workspace](#jupyter-ml-workspace) | `jupyter-ml-workspace` | AI and machine learning | web app or CLI | 1 × NVIDIA | 8 | 32Gi | 10Gi |
-| [Alternate Agent](#alternate-agent) | `alternate-agent` | AI and machine learning | web app | no | 1 | 2Gi | 2Gi |
+| [Gemma 4 31B](#gemma-4-31b) | `gemma4-31b` | AI and machine learning | web app or CLI | 1 × NVIDIA | 4 | 16Gi | 10Gi |
+| [Gemma 4 12B](#gemma-4-12b) | `gemma4-12b` | AI and machine learning | web app or CLI | 1 × NVIDIA | 4 | 16Gi | 10Gi |
+| [GLM-4.7 Flash](#glm-4-7-flash) | `glm-4.7-flash` | AI and machine learning | web app or CLI | 1 × NVIDIA | 4 | 16Gi | 10Gi |
+| [Devstral Small 2](#devstral-small-2) | `devstral-small-2` | AI and machine learning | web app or CLI | 1 × NVIDIA | 4 | 16Gi | 10Gi |
+| [Mistral Small 3.2](#mistral-small-3-2) | `mistral-small-3.2` | AI and machine learning | web app or CLI | 1 × NVIDIA | 4 | 16Gi | 10Gi |
+| [Qwen3.6 27B](#qwen3-6-27b) | `qwen3.6-27b` | AI and machine learning | web app or CLI | 1 × NVIDIA | 4 | 16Gi | 10Gi |
+| [Llama 3.3 70B](#llama-3-3-70b) | `llama3.3-70b` | AI and machine learning | web app or CLI | 1 × NVIDIA | 4 | 32Gi | 10Gi |
+| [gpt-oss 120B](#gpt-oss-120b) | `gpt-oss-120b` | AI and machine learning | web app or CLI | 1 × NVIDIA | 4 | 32Gi | 10Gi |
 | [nanobot](#nanobot) | `nanobot-gateway` | AI and machine learning | web app or CLI | no | 0.5 | 1Gi | 2Gi |
 | [ComfyUI](#comfyui) | `comfyui` | AI and machine learning | web app or CLI | 1 × NVIDIA | 4 | 16Gi | 20Gi |
 | [Attested Server](#attested-server) | `attested-server` | Game servers | web app or CLI | no | 1 | 2Gi | 10Gi |
@@ -91,12 +100,12 @@ ID `openclaw-gateway` · featured · tags `ai`, `assistant`, `agent`, `openclaw`
 
 ### Ollama GPU
 
-Run any open LLM (Llama 70B, Qwen 72B, Mistral, etc.) on GPU. OpenAI-compatible API included. Pull models on demand.
+Run any open LLM (Llama 70B, Qwen 72B, Mistral, etc.) on GPU. OpenAI-compatible API behind a platform-managed bearer key; the models you list are pulled for you and appear under Org › Models.
 
 ID `ollama-gpu` · featured · tags `ai`, `llm`, `inference`, `gpu`, `ollama`, `openai`
 
 - **Deploy**: `acc services create --kind template --template ollama-gpu` or from the web app.
-- **Image**: `ollama/ollama:0.30.7` · [source](https://github.com/ollama/ollama)
+- **Image**: `ollama/ollama:0.40.0` · [source](https://github.com/ollama/ollama)
 - **Resources**: 4 vCPU, 16Gi memory, 10Gi storage, GPU 1 × NVIDIA
 - **Ports**: container 11434 as 80 (public)
 - **Persistent storage**: `ollama-models` 50Gi at `/data/models`
@@ -105,6 +114,46 @@ ID `ollama-gpu` · featured · tags `ai`, `llm`, `inference`, `gpu`, `ollama`, `
 |----------|----------|---------|-------------|
 | `OLLAMA_HOST` | yes | `0.0.0.0` | Listen address (0.0.0.0 for all interfaces) |
 | `OLLAMA_MODELS` | yes | `/data/models` | Directory for downloaded model weights (persistent) |
+| `OLLAMA_KEEP_ALIVE` | yes | `-1` | How long a loaded model stays in GPU memory (-1 = forever). Keep -1: a cold load of a large model takes longer than the platform proxy waits for a first byte. |
+| `MODELS` | yes | `llama3.2` | Models to pull once the server is running, comma or space separated (library names such as llama3.2, llama3.1:70b, qwen2.5:72b). Each one appears under Org › Models as custom/\<service>:\<model>. |
+
+### Qwen3.8 27B
+
+The strongest single-GPU open model today: coding, agentic tasks, long documents and images, with built-in thinking you can switch off. Runs on a 24 GB GPU. 18 GB download, 256K context, Apache 2.0. OpenAI-compatible API behind a platform-managed key; appears under Org › Models once pulled.
+
+ID `qwen3.8-27b` · featured · tags `ai`, `llm`, `inference`, `gpu`, `ollama`, `openai`, `model`, `qwen`, `coding`, `agentic`, `vision`, `reasoning`
+
+- **Deploy**: `acc services create --kind template --template qwen3.8-27b` or from the web app.
+- **Image**: `ollama/ollama:0.40.0` · [source](https://ollama.com/library/qwen3.8)
+- **Resources**: 4 vCPU, 16Gi memory, 10Gi storage, GPU 1 × NVIDIA
+- **Ports**: container 11434 as 80 (public)
+- **Persistent storage**: `ollama-models` 50Gi at `/data/models`
+
+| Variable | Required | Default | Description |
+|----------|----------|---------|-------------|
+| `OLLAMA_HOST` | yes | `0.0.0.0` | Listen address (0.0.0.0 for all interfaces) |
+| `OLLAMA_MODELS` | yes | `/data/models` | Directory for downloaded model weights (persistent) |
+| `OLLAMA_KEEP_ALIVE` | yes | `-1` | How long a loaded model stays in GPU memory (-1 = forever). Keep -1: a cold load of a large model takes longer than the platform proxy waits for a first byte. |
+| `MODELS` | yes | `qwen3.8:27b` | Models to pull once the server is running, comma or space separated. Pre-set to qwen3.8:27b; add more library tags if the volume has room. Each one appears under Org › Models as custom/\<service>:\<model>. |
+
+### gpt-oss 20B
+
+OpenAI's open-weight reasoning model with native tool calling, adjustable reasoning effort and a visible chain of thought. Runs on a 16 GB GPU. 14 GB download, 128K context, Apache 2.0. OpenAI-compatible API behind a platform-managed key; appears under Org › Models once pulled.
+
+ID `gpt-oss-20b` · featured · tags `ai`, `llm`, `inference`, `gpu`, `ollama`, `openai`, `model`, `gpt-oss`, `openai`, `reasoning`, `tool-calling`
+
+- **Deploy**: `acc services create --kind template --template gpt-oss-20b` or from the web app.
+- **Image**: `ollama/ollama:0.40.0` · [source](https://ollama.com/library/gpt-oss)
+- **Resources**: 4 vCPU, 16Gi memory, 10Gi storage, GPU 1 × NVIDIA
+- **Ports**: container 11434 as 80 (public)
+- **Persistent storage**: `ollama-models` 40Gi at `/data/models`
+
+| Variable | Required | Default | Description |
+|----------|----------|---------|-------------|
+| `OLLAMA_HOST` | yes | `0.0.0.0` | Listen address (0.0.0.0 for all interfaces) |
+| `OLLAMA_MODELS` | yes | `/data/models` | Directory for downloaded model weights (persistent) |
+| `OLLAMA_KEEP_ALIVE` | yes | `-1` | How long a loaded model stays in GPU memory (-1 = forever). Keep -1: a cold load of a large model takes longer than the platform proxy waits for a first byte. |
+| `MODELS` | yes | `gpt-oss:20b` | Models to pull once the server is running, comma or space separated. Pre-set to gpt-oss:20b; add more library tags if the volume has room. Each one appears under Org › Models as custom/\<service>:\<model>. |
 
 ### Jupyter ML Workspace
 
@@ -122,39 +171,158 @@ ID `jupyter-ml-workspace` · featured · tags `ai`, `ml`, `jupyter`, `pytorch`, 
 |----------|----------|---------|-------------|
 | `JUPYTER_TOKEN` | yes | none (secret) | Access token for Jupyter Lab (acts as password) |
 
-### Alternate Agent
+### Gemma 4 31B
 
-AI agent with chat UI, persistent memory, autonomous goal loop, and pluggable connectors (Discord, X/Twitter). Native Supabase RAG + image/video generation through AF inference. No separate API keys: uses your AF wallet.
+Frontier-level general model from Google DeepMind: strong reasoning and knowledge, reads images, long context. Runs on a 24 GB GPU. 20 GB download, 256K context, Gemma license. OpenAI-compatible API behind a platform-managed key; appears under Org › Models once pulled.
 
-ID `alternate-agent` · featured · tags `ai`, `agent`, `mastra`, `autonomous`, `rag`, `supabase`, `x`, `twitter`, `social`, `chatbot`, `discord`
+ID `gemma4-31b` · tags `ai`, `llm`, `inference`, `gpu`, `ollama`, `openai`, `model`, `gemma`, `google`, `vision`, `reasoning`, `multilingual`
 
-- **Deploy**: from the web app only. Composite template (`PostgreSQL + pgvector`, `Alternate Agent`); the CLI does not support composite templates yet.
-- **Image**: `ghcr.io/alternatefutures/alternate-agent:v2` · [source](https://github.com/alternatefutures/alternate-agent)
-- **Resources**: 1 vCPU, 2Gi memory, 2Gi storage
-- **Ports**: container 3000 as 80 (public)
-- **Persistent storage**: `agent-data` 5Gi at `/app/data`
-- **Health check**: `/health` on port 3000
+- **Deploy**: `acc services create --kind template --template gemma4-31b` or from the web app.
+- **Image**: `ollama/ollama:0.40.0` · [source](https://ollama.com/library/gemma4)
+- **Resources**: 4 vCPU, 16Gi memory, 10Gi storage, GPU 1 × NVIDIA
+- **Ports**: container 11434 as 80 (public)
+- **Persistent storage**: `ollama-models` 50Gi at `/data/models`
 
 | Variable | Required | Default | Description |
 |----------|----------|---------|-------------|
-| `AF_API_KEY` | no | set by the platform (`apiKey`) | Alternate Clouds PAT: funds chat, image, and video inference. |
-| `AF_ORG_ID` | no | set by the platform (`orgId`) | Alternate Clouds organization ID (for billing). |
-| `MODEL_NAME` | no | `gpt-4o-mini` | Chat model (e.g. gpt-4o-mini, gpt-4o, claude-sonnet-4, grok-3). |
-| `AGENT_NAME` | no | `Alternate Agent` | Agent display name shown in chat UI and bot identity. |
-| `AGENT_INSTRUCTIONS` | no | `You are a helpful AI assistant.` | System prompt / personality. Use this to set tone, voice, constraints. |
-| `AGENT_GOAL` | no | none | Sets the agent to autonomous mode. Free-form description of what the agent should pursue every tick (e.g. "Grow @myproject on X by sharing project updates and replying to mentions, grounded in the project KB"). Leave blank for chat-only. |
-| `AUTONOMOUS_INTERVAL_MIN` | no | `30` | Minutes between autonomous ticks (5-1440). ±20% jitter applied. |
-| `SUPABASE_URL` | no | none | Your Supabase project URL (e.g. https://xxx.supabase.co). Enables the query_knowledge_base tool for RAG over your existing vector store. |
-| `SUPABASE_KEY` | no | none (secret) | Supabase service role or anon key. Service role recommended so the agent can call the RPC even if you have RLS enabled. |
-| `SUPABASE_RPC_NAME` | no | `match_documents` | Name of the Supabase RPC for vector similarity search. Default matches the standard Supabase pgvector quickstart. Function signature: (query text, match_count int) returns table(content text, similarity float). |
-| `TWITTER_COOKIES` | no | none (secret) | X session cookies as JSON (recommended). Capture from a logged-in browser session. Survives X anti-automation far better than password login. Format: array of cookie strings or cookie objects. |
-| `TWITTER_USERNAME` | no | none | X handle (without @). Fallback if TWITTER_COOKIES is not set. |
-| `TWITTER_PASSWORD` | no | none (secret) | X password. Triggers password login (fragile; X often challenges with captcha). |
-| `TWITTER_EMAIL` | no | none | X account email. Sometimes required by the password login flow. |
-| `DISCORD_BOT_TOKEN` | no | none (secret) | Discord bot token: enables the Discord connector for chat in servers. |
-| `IMAGE_GEN_MODEL` | no | `fal-ai/flux/schnell` | fal.ai image model path. Default is cheap & fast (~$0.003/image). Try fal-ai/flux/dev or fal-ai/imagen3 for higher quality. |
-| `VIDEO_GEN_MODEL` | no | `fal-ai/veo3/fast` | fal.ai video model path. EXPENSIVE per call (~$0.50+). Set conservative maxBudgetUsd in deployment policy to cap blast radius. |
-| `AUTH_TOKEN` | no | none (secret) | Optional Bearer token to protect the HTTP API at /api/*. |
+| `OLLAMA_HOST` | yes | `0.0.0.0` | Listen address (0.0.0.0 for all interfaces) |
+| `OLLAMA_MODELS` | yes | `/data/models` | Directory for downloaded model weights (persistent) |
+| `OLLAMA_KEEP_ALIVE` | yes | `-1` | How long a loaded model stays in GPU memory (-1 = forever). Keep -1: a cold load of a large model takes longer than the platform proxy waits for a first byte. |
+| `MODELS` | yes | `gemma4:31b` | Models to pull once the server is running, comma or space separated. Pre-set to gemma4:31b; add more library tags if the volume has room. Each one appears under Org › Models as custom/\<service>:\<model>. |
+
+### Gemma 4 12B
+
+The budget pick: a capable general and vision model that fits a small GPU with room to spare. Runs on a 16 GB GPU. 8 GB download, 256K context, Gemma license. OpenAI-compatible API behind a platform-managed key; appears under Org › Models once pulled.
+
+ID `gemma4-12b` · tags `ai`, `llm`, `inference`, `gpu`, `ollama`, `openai`, `model`, `gemma`, `google`, `vision`, `small`
+
+- **Deploy**: `acc services create --kind template --template gemma4-12b` or from the web app.
+- **Image**: `ollama/ollama:0.40.0` · [source](https://ollama.com/library/gemma4)
+- **Resources**: 4 vCPU, 16Gi memory, 10Gi storage, GPU 1 × NVIDIA
+- **Ports**: container 11434 as 80 (public)
+- **Persistent storage**: `ollama-models` 30Gi at `/data/models`
+
+| Variable | Required | Default | Description |
+|----------|----------|---------|-------------|
+| `OLLAMA_HOST` | yes | `0.0.0.0` | Listen address (0.0.0.0 for all interfaces) |
+| `OLLAMA_MODELS` | yes | `/data/models` | Directory for downloaded model weights (persistent) |
+| `OLLAMA_KEEP_ALIVE` | yes | `-1` | How long a loaded model stays in GPU memory (-1 = forever). Keep -1: a cold load of a large model takes longer than the platform proxy waits for a first byte. |
+| `MODELS` | yes | `gemma4:12b` | Models to pull once the server is running, comma or space separated. Pre-set to gemma4:12b; add more library tags if the volume has room. Each one appears under Org › Models as custom/\<service>:\<model>. |
+
+### GLM-4.7 Flash
+
+A 30B mixture-of-experts with 3B active parameters: near-27B quality at several times the tokens per second, built for agents. Runs on a 24 GB GPU. 19 GB download, 198K context, MIT. OpenAI-compatible API behind a platform-managed key; appears under Org › Models once pulled.
+
+ID `glm-4.7-flash` · tags `ai`, `llm`, `inference`, `gpu`, `ollama`, `openai`, `model`, `glm`, `moe`, `fast`, `agentic`
+
+- **Deploy**: `acc services create --kind template --template glm-4.7-flash` or from the web app.
+- **Image**: `ollama/ollama:0.40.0` · [source](https://ollama.com/library/glm-4.7-flash)
+- **Resources**: 4 vCPU, 16Gi memory, 10Gi storage, GPU 1 × NVIDIA
+- **Ports**: container 11434 as 80 (public)
+- **Persistent storage**: `ollama-models` 50Gi at `/data/models`
+
+| Variable | Required | Default | Description |
+|----------|----------|---------|-------------|
+| `OLLAMA_HOST` | yes | `0.0.0.0` | Listen address (0.0.0.0 for all interfaces) |
+| `OLLAMA_MODELS` | yes | `/data/models` | Directory for downloaded model weights (persistent) |
+| `OLLAMA_KEEP_ALIVE` | yes | `-1` | How long a loaded model stays in GPU memory (-1 = forever). Keep -1: a cold load of a large model takes longer than the platform proxy waits for a first byte. |
+| `MODELS` | yes | `glm-4.7-flash` | Models to pull once the server is running, comma or space separated. Pre-set to glm-4.7-flash; add more library tags if the volume has room. Each one appears under Org › Models as custom/\<service>:\<model>. |
+
+### Devstral Small 2
+
+A coding-agent specialist: explores repositories, edits across files and drives software-engineering tools (SWE-bench Verified 65.8%). Runs on a 24 GB GPU. 15 GB download, 384K context, Apache 2.0. OpenAI-compatible API behind a platform-managed key; appears under Org › Models once pulled.
+
+ID `devstral-small-2` · tags `ai`, `llm`, `inference`, `gpu`, `ollama`, `openai`, `model`, `devstral`, `mistral`, `coding`, `agentic`
+
+- **Deploy**: `acc services create --kind template --template devstral-small-2` or from the web app.
+- **Image**: `ollama/ollama:0.40.0` · [source](https://ollama.com/library/devstral-small-2)
+- **Resources**: 4 vCPU, 16Gi memory, 10Gi storage, GPU 1 × NVIDIA
+- **Ports**: container 11434 as 80 (public)
+- **Persistent storage**: `ollama-models` 40Gi at `/data/models`
+
+| Variable | Required | Default | Description |
+|----------|----------|---------|-------------|
+| `OLLAMA_HOST` | yes | `0.0.0.0` | Listen address (0.0.0.0 for all interfaces) |
+| `OLLAMA_MODELS` | yes | `/data/models` | Directory for downloaded model weights (persistent) |
+| `OLLAMA_KEEP_ALIVE` | yes | `-1` | How long a loaded model stays in GPU memory (-1 = forever). Keep -1: a cold load of a large model takes longer than the platform proxy waits for a first byte. |
+| `MODELS` | yes | `devstral-small-2:24b` | Models to pull once the server is running, comma or space separated. Pre-set to devstral-small-2:24b; add more library tags if the volume has room. Each one appears under Org › Models as custom/\<service>:\<model>. |
+
+### Mistral Small 3.2
+
+A dependable 24B generalist with solid function calling and instruction following, text and images. Runs on a 24 GB GPU. 15 GB download, 128K context, Apache 2.0. OpenAI-compatible API behind a platform-managed key; appears under Org › Models once pulled.
+
+ID `mistral-small-3.2` · tags `ai`, `llm`, `inference`, `gpu`, `ollama`, `openai`, `model`, `mistral`, `general`, `tool-calling`, `vision`
+
+- **Deploy**: `acc services create --kind template --template mistral-small-3.2` or from the web app.
+- **Image**: `ollama/ollama:0.40.0` · [source](https://ollama.com/library/mistral-small3.2)
+- **Resources**: 4 vCPU, 16Gi memory, 10Gi storage, GPU 1 × NVIDIA
+- **Ports**: container 11434 as 80 (public)
+- **Persistent storage**: `ollama-models` 40Gi at `/data/models`
+
+| Variable | Required | Default | Description |
+|----------|----------|---------|-------------|
+| `OLLAMA_HOST` | yes | `0.0.0.0` | Listen address (0.0.0.0 for all interfaces) |
+| `OLLAMA_MODELS` | yes | `/data/models` | Directory for downloaded model weights (persistent) |
+| `OLLAMA_KEEP_ALIVE` | yes | `-1` | How long a loaded model stays in GPU memory (-1 = forever). Keep -1: a cold load of a large model takes longer than the platform proxy waits for a first byte. |
+| `MODELS` | yes | `mistral-small3.2:24b` | Models to pull once the server is running, comma or space separated. Pre-set to mistral-small3.2:24b; add more library tags if the volume has room. Each one appears under Org › Models as custom/\<service>:\<model>. |
+
+### Qwen3.6 27B
+
+The previous Qwen generation, still a top agentic-coding model with repository-level reasoning and image input. Runs on a 24 GB GPU. 19 GB download, 256K context, Apache 2.0. OpenAI-compatible API behind a platform-managed key; appears under Org › Models once pulled.
+
+ID `qwen3.6-27b` · tags `ai`, `llm`, `inference`, `gpu`, `ollama`, `openai`, `model`, `qwen`, `coding`, `agentic`, `vision`
+
+- **Deploy**: `acc services create --kind template --template qwen3.6-27b` or from the web app.
+- **Image**: `ollama/ollama:0.40.0` · [source](https://ollama.com/library/qwen3.6)
+- **Resources**: 4 vCPU, 16Gi memory, 10Gi storage, GPU 1 × NVIDIA
+- **Ports**: container 11434 as 80 (public)
+- **Persistent storage**: `ollama-models` 50Gi at `/data/models`
+
+| Variable | Required | Default | Description |
+|----------|----------|---------|-------------|
+| `OLLAMA_HOST` | yes | `0.0.0.0` | Listen address (0.0.0.0 for all interfaces) |
+| `OLLAMA_MODELS` | yes | `/data/models` | Directory for downloaded model weights (persistent) |
+| `OLLAMA_KEEP_ALIVE` | yes | `-1` | How long a loaded model stays in GPU memory (-1 = forever). Keep -1: a cold load of a large model takes longer than the platform proxy waits for a first byte. |
+| `MODELS` | yes | `qwen3.6:27b` | Models to pull once the server is running, comma or space separated. Pre-set to qwen3.6:27b; add more library tags if the volume has room. Each one appears under Org › Models as custom/\<service>:\<model>. |
+
+### Llama 3.3 70B
+
+Meta's dense 70B generalist, the classic GPT-4-class open model with broad knowledge and clean chat behaviour. Needs a GPU with at least 48 GB of memory. 43 GB download, 128K context window, served at 8K so it fits a 48 GB GPU (raise OLLAMA_CONTEXT_LENGTH on a larger one), Llama 3.3 community license. OpenAI-compatible API behind a platform-managed key; appears under Org › Models once pulled.
+
+ID `llama3.3-70b` · tags `ai`, `llm`, `inference`, `gpu`, `ollama`, `openai`, `model`, `llama`, `meta`, `general`, `large`
+
+- **Deploy**: `acc services create --kind template --template llama3.3-70b` or from the web app.
+- **Image**: `ollama/ollama:0.40.0` · [source](https://ollama.com/library/llama3.3)
+- **Resources**: 4 vCPU, 32Gi memory, 10Gi storage, GPU 1 × NVIDIA
+- **Ports**: container 11434 as 80 (public)
+- **Persistent storage**: `ollama-models` 100Gi at `/data/models`
+
+| Variable | Required | Default | Description |
+|----------|----------|---------|-------------|
+| `OLLAMA_HOST` | yes | `0.0.0.0` | Listen address (0.0.0.0 for all interfaces) |
+| `OLLAMA_MODELS` | yes | `/data/models` | Directory for downloaded model weights (persistent) |
+| `OLLAMA_KEEP_ALIVE` | yes | `-1` | How long a loaded model stays in GPU memory (-1 = forever). Keep -1: a cold load of a large model takes longer than the platform proxy waits for a first byte. |
+| `OLLAMA_CONTEXT_LENGTH` | yes | `8192` | Context window the engine allocates per request. 8192 keeps the weights and cache on a 48 GB GPU; a larger GPU can take more. |
+| `MODELS` | yes | `llama3.3:70b` | Models to pull once the server is running, comma or space separated. Pre-set to llama3.3:70b; add more library tags if the volume has room. Each one appears under Org › Models as custom/\<service>:\<model>. |
+
+### gpt-oss 120B
+
+OpenAI's large open-weight reasoning model (117B total, 5B active), the closest open match to their hosted models; fits one 80 GB GPU. Needs a GPU with at least 80 GB of memory. 65 GB download, 128K context, Apache 2.0. OpenAI-compatible API behind a platform-managed key; appears under Org › Models once pulled.
+
+ID `gpt-oss-120b` · tags `ai`, `llm`, `inference`, `gpu`, `ollama`, `openai`, `model`, `gpt-oss`, `openai`, `reasoning`, `tool-calling`, `large`
+
+- **Deploy**: `acc services create --kind template --template gpt-oss-120b` or from the web app.
+- **Image**: `ollama/ollama:0.40.0` · [source](https://ollama.com/library/gpt-oss)
+- **Resources**: 4 vCPU, 32Gi memory, 10Gi storage, GPU 1 × NVIDIA
+- **Ports**: container 11434 as 80 (public)
+- **Persistent storage**: `ollama-models` 140Gi at `/data/models`
+
+| Variable | Required | Default | Description |
+|----------|----------|---------|-------------|
+| `OLLAMA_HOST` | yes | `0.0.0.0` | Listen address (0.0.0.0 for all interfaces) |
+| `OLLAMA_MODELS` | yes | `/data/models` | Directory for downloaded model weights (persistent) |
+| `OLLAMA_KEEP_ALIVE` | yes | `-1` | How long a loaded model stays in GPU memory (-1 = forever). Keep -1: a cold load of a large model takes longer than the platform proxy waits for a first byte. |
+| `MODELS` | yes | `gpt-oss:120b` | Models to pull once the server is running, comma or space separated. Pre-set to gpt-oss:120b; add more library tags if the volume has room. Each one appears under Org › Models as custom/\<service>:\<model>. |
 
 ### nanobot
 
@@ -438,7 +606,7 @@ Workflow automation platform: the open-source alternative to Zapier. Connect 400
 ID `n8n` · tags `automation`, `workflow`, `devtools`, `n8n`, `no-code`, `integration`
 
 - **Deploy**: `acc services create --kind template --template n8n` or from the web app.
-- **Image**: `n8nio/n8n:2.6.3` · [source](https://github.com/n8n-io/n8n)
+- **Image**: `ghcr.io/alternatefutures/n8n:2.6.3-1` · [source](https://github.com/n8n-io/n8n)
 - **Resources**: 0.5 vCPU, 1Gi memory, 2Gi storage
 - **Ports**: container 5678 as 80 (public)
 - **Persistent storage**: `n8n-data` 10Gi at `/home/node/.n8n`
@@ -449,7 +617,8 @@ ID `n8n` · tags `automation`, `workflow`, `devtools`, `n8n`, `no-code`, `integr
 | `N8N_HOST` | yes | `0.0.0.0` | n8n server listen host |
 | `N8N_PORT` | yes | `5678` | n8n server listen port |
 | `N8N_PROTOCOL` | yes | `https` | Protocol used for webhooks (http or https) |
-| `WEBHOOK_URL` | yes | none | Public URL for incoming webhooks (set to your deployed URL) |
+| `WEBHOOK_URL` | no | set by the platform (`serviceUrl`) | Public URL for incoming webhooks (filled from the service URL at deploy) |
+| `N8N_EDITOR_BASE_URL` | no | set by the platform (`serviceUrl`) | Public URL of the editor, used in links n8n sends (filled from the service URL at deploy) |
 | `N8N_ENCRYPTION_KEY` | yes | none (secret) | Encryption key for stored credentials (generate a random 32-char string) |
 | `GENERIC_TIMEZONE` | no | `UTC` | Default timezone for scheduled workflows |
 
@@ -460,7 +629,7 @@ Self-hosted Git service: GitHub/GitLab alternative written in Go. Lightweight, f
 ID `gitea` · tags `git`, `devtools`, `vcs`, `self-hosted`, `go`, `gitea`
 
 - **Deploy**: `acc services create --kind template --template gitea` or from the web app.
-- **Image**: `gitea/gitea:1.25-rootless` · [source](https://github.com/go-gitea/gitea)
+- **Image**: `ghcr.io/alternatefutures/gitea:1.25-rootless-1` · [source](https://github.com/go-gitea/gitea)
 - **Resources**: 0.5 vCPU, 512Mi memory, 2Gi storage
 - **Ports**: container 3000 as 80 (public); container 2222 as 2222 (public)
 - **Persistent storage**: `gitea-data` 20Gi at `/var/lib/gitea`

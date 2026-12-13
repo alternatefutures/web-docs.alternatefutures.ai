@@ -24,6 +24,97 @@ See the [GraphQL API overview](/api) for how to call it. Left out on purpose: pr
 | `CRON` |  |
 | `BUCKET` |  |
 
+## Listed hosts (external providers, AF provider protocol v1)
+
+### ExternalDeploymentStatus
+
+| Value | Description |
+|-------|-------------|
+| `CREATING` |  |
+| `STARTING` |  |
+| `ACTIVE` |  |
+| `FAILED` |  |
+| `STOPPED` |  |
+| `DELETED` |  |
+| `PERMANENTLY_FAILED` |  |
+| `CLOSE_FAILED` |  |
+
+### ExternalStopReason
+
+| Value | Description |
+|-------|-------------|
+| `MANUAL_STOP` |  |
+| `PAYMENT_FAILED` |  |
+| `POLICY` |  |
+| `ORG_SUSPENDED` |  |
+
+### ListedHostUsageStatus
+
+| Value | Description |
+|-------|-------------|
+| `UNBILLED` | Accrued, not charged yet (the next daily charge collects it). |
+| `CHARGED` |  |
+| `VOID` | Not charged and never will be (a test run, or written off). |
+
+### ListedHostChargeStatus
+
+| Value | Description |
+|-------|-------------|
+| `PAID` |  |
+| `FAILED` | The card was refused; retried daily for three days, then the workloads on that host are closed. |
+| `PENDING` |  |
+| `VOIDED` |  |
+
+### OrgProviderStatus
+
+| Value | Description |
+|-------|-------------|
+| `REQUESTED` |  |
+| `ENABLED` |  |
+| `SUSPENDED` |  |
+| `DECLINED` |  |
+
+### ExternalProviderApplicationState
+
+| Value | Description |
+|-------|-------------|
+| `DRAFT` |  |
+| `TESTING` |  |
+| `TESTS_PASSED` |  |
+| `TESTS_FAILED` |  |
+| `SUBMITTED` |  |
+| `IN_REVIEW` |  |
+| `SMOKE_TESTING` |  |
+| `ACCEPTED` |  |
+| `REJECTED` |  |
+| `WITHDRAWN` |  |
+
+### ExternalProviderStatus
+
+| Value | Description |
+|-------|-------------|
+| `CANDIDATE` |  |
+| `ACTIVE` |  |
+| `PAUSED` |  |
+| `RETIRED` |  |
+
+### ConformanceProfile
+
+| Value | Description |
+|-------|-------------|
+| `CONFORMANCE` |  |
+| `SMOKE` |  |
+
+### ConformanceVerdict
+
+| Value | Description |
+|-------|-------------|
+| `PENDING` |  |
+| `RUNNING` |  |
+| `PASSED` |  |
+| `FAILED` |  |
+| `SKIPPED` |  |
+
 ## Attestation registry (org-owned allowlist + verified identities)
 
 ### AttestationRegistryStatus
@@ -115,6 +206,17 @@ server-side on every file query/mutation: the UI only renders it.
 | `MIN` |  |
 | `MAX` |  |
 | `COUNT` |  |
+
+## Deployment policy (budget, GPU, runtime constraints)
+
+### PolicyStopReason
+
+| Value | Description |
+|-------|-------------|
+| `BUDGET_EXCEEDED` |  |
+| `RUNTIME_EXPIRED` |  |
+| `MANUAL_STOP` |  |
+| `BALANCE_LOW` |  |
 
 ## Templates
 
