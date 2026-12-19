@@ -1,496 +1,15 @@
 'use client';
 
-import { useState } from 'react';
+import { figma } from './v4';
+import { FontSnippet, WebsiteGuide } from './v4-guide';
 import './brand.css';
 
-function hexToRgb(hex: string): string {
-  const r = parseInt(hex.slice(1, 3), 16);
-  const g = parseInt(hex.slice(3, 5), 16);
-  const b = parseInt(hex.slice(5, 7), 16);
-  return `${r}, ${g}, ${b}`;
-}
-
-function hexToHsl(hex: string): string {
-  const r = parseInt(hex.slice(1, 3), 16) / 255;
-  const g = parseInt(hex.slice(3, 5), 16) / 255;
-  const b = parseInt(hex.slice(5, 7), 16) / 255;
-  const max = Math.max(r, g, b);
-  const min = Math.min(r, g, b);
-  let h = 0;
-  let s = 0;
-  const l = (max + min) / 2;
-  if (max === min) {
-    h = 0;
-    s = 0;
-  } else {
-    const d = max - min;
-    s = l > 0.5 ? d / (2 - max - min) : d / (max + min);
-    switch (max) {
-      case r:
-        h = ((g - b) / d + (g < b ? 6 : 0)) / 6;
-        break;
-      case g:
-        h = ((b - r) / d + 2) / 6;
-        break;
-      case b:
-        h = ((r - g) / d + 4) / 6;
-        break;
-    }
-  }
-  return `${Math.round(h * 360)}, ${Math.round(s * 100)}%, ${Math.round(l * 100)}%`;
-}
-
-const cssVariablesReference = `:root {
-  /* Primary */
-  --af-brand-blue: #000AFF;
-  --af-dark-blue: #0000AF;
-  --af-terracotta: #BE4200;
-
-  /* Secondary */
-  --af-cream: #F9F5EE;
-  --af-medium-blue: #A5B2FF;
-  --af-apricot: #FFC7AA;
-  --af-sky: #C8E0E4;
-
-  /* Hover states */
-  --af-brand-blue-hover: #0008CC;
-  --af-brand-blue-pressed: #0006A6;
-
-  /* HSL equivalents */
-  --af-brand-blue-hsl: 238, 100%, 50%;
-  --af-dark-blue-hsl: 240, 100%, 34%;
-  --af-medium-blue-hsl: 231, 100%, 82%;
-  --af-terracotta-hsl: 21, 100%, 37%;
-}`;
-
-const fileNamingConvention = `{type}-{size}-{color}.svg`;
-
-const cssImportSnippet = `<!-- Instrument Sans (Adobe Typekit) -->
-<link rel="stylesheet" href="https://use.typekit.net/qqp2xqh.css" />
-
-<!-- Instrument Serif + JetBrains Mono (Google Fonts) -->
-<link rel="preconnect" href="https://fonts.googleapis.com" />
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-<link rel="stylesheet"
-  href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500;600;700&display=swap" />`;
+const fileNamingConvention = '{type}-{size}-{color}.svg';
 
 export default function BrandGuideContent() {
-  const [copiedColor, setCopiedColor] = useState('');
-
-  function copyHex(hex: string) {
-    navigator.clipboard.writeText(hex);
-    setCopiedColor(hex);
-    setTimeout(() => setCopiedColor(''), 1500);
-  }
-
   return (
     <div className="brand-guide-content">
-      {/* Hero Banner */}
-      <div className="brand-hero">
-        <h1>Alternate Futures Brand Guide</h1>
-        <p className="subtitle">The visual identity system for the decentralized cloud</p>
-        <img className="deco-star deco-star-1" src="/brand/star-medium-off-white.svg" alt="" role="presentation" />
-        <img className="deco-star deco-star-2" src="/brand/star-small-off-white.svg" alt="" role="presentation" />
-        <img className="deco-star deco-star-3" src="/brand/star-small-apricot.svg" alt="" role="presentation" />
-        <img className="deco-ring" src="/brand/ring-large-brand-blue.svg" alt="" role="presentation" />
-        <div className="deco-wave">
-          <img src="/brand/wave-off-white-10.svg" alt="" role="presentation" />
-        </div>
-      </div>
-
-      <p>
-        This is the visual identity reference for all Alternate Futures properties. Every public-facing
-        design, from documentation and marketing to social media, pitch materials, and product UI, follows
-        these specifications.
-      </p>
-
-      {/* ============================================ */}
-      {/* SECTION 1: COLOR PALETTE */}
-      {/* ============================================ */}
-
-      <div className="section-header">
-        <img src="/brand/circle-small-brand-blue.svg" alt="" role="presentation" />
-        <h2 id="color-palette">Color Palette</h2>
-      </div>
-
-      <p>
-        The AF palette is a carefully calibrated system of 7 colors. Brand Blue is the dominant identity color and
-        should appear on every composition. The remaining colors serve specific functional and emotional roles.
-      </p>
-
-      <h3 id="primary-colors">Primary Colors</h3>
-
-      <div className="color-grid">
-        <div className="color-card" onClick={() => copyHex('#000AFF')}>
-          <div className="color-swatch" style={{ background: '#000AFF' }}>
-            {copiedColor === '#000AFF' && <span className="copied-badge">Copied!</span>}
-          </div>
-          <div className="color-info">
-            <div className="color-name">Brand Blue</div>
-            <div className="color-hex">#000AFF</div>
-            <div className="color-rgb">RGB: {hexToRgb('#000AFF')}</div>
-            <div className="color-hsl">HSL: {hexToHsl('#000AFF')}</div>
-            <div className="color-usage">
-              Primary identity color. Buttons, links, CTAs, hero backgrounds, accents. Must appear on every
-              composition.
-            </div>
-          </div>
-        </div>
-        <div className="color-card" onClick={() => copyHex('#0000AF')}>
-          <div className="color-swatch" style={{ background: '#0000AF' }}>
-            {copiedColor === '#0000AF' && <span className="copied-badge">Copied!</span>}
-          </div>
-          <div className="color-info">
-            <div className="color-name">Dark Blue</div>
-            <div className="color-hex">#0000AF</div>
-            <div className="color-rgb">RGB: {hexToRgb('#0000AF')}</div>
-            <div className="color-hsl">HSL: {hexToHsl('#0000AF')}</div>
-            <div className="color-usage">
-              Headings, emphasis blocks, dark mode backgrounds, footer, immersive sections. Never use for body
-              text.
-            </div>
-          </div>
-        </div>
-        <div className="color-card" onClick={() => copyHex('#BE4200')}>
-          <div className="color-swatch" style={{ background: '#BE4200' }}>
-            {copiedColor === '#BE4200' && <span className="copied-badge">Copied!</span>}
-          </div>
-          <div className="color-info">
-            <div className="color-name">Terracotta</div>
-            <div className="color-hex">#BE4200</div>
-            <div className="color-rgb">RGB: {hexToRgb('#BE4200')}</div>
-            <div className="color-hsl">HSL: {hexToHsl('#BE4200')}</div>
-            <div className="color-usage">
-              The alert color: warnings, urgency, cost emphasis. Decorative geometry in marketing materials only.
-              Never body text, primary buttons, or active states.
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <h3 id="secondary-colors">Secondary Colors</h3>
-
-      <div className="color-grid">
-        <div className="color-card" onClick={() => copyHex('#F9F5EE')}>
-          <div className="color-swatch" style={{ background: '#F9F5EE', borderBottom: '1px solid rgba(0,0,0,0.08)' }}>
-            {copiedColor === '#F9F5EE' && <span className="copied-badge">Copied!</span>}
-          </div>
-          <div className="color-info">
-            <div className="color-name">Cream / Off-White</div>
-            <div className="color-hex">#F9F5EE</div>
-            <div className="color-rgb">RGB: {hexToRgb('#F9F5EE')}</div>
-            <div className="color-hsl">HSL: {hexToHsl('#F9F5EE')}</div>
-            <div className="color-usage">
-              Light mode page backgrounds. The warm foundation of the brand. Pages are Cream, never pure white
-              #FFFFFF.
-            </div>
-          </div>
-        </div>
-        <div className="color-card" onClick={() => copyHex('#A5B2FF')}>
-          <div className="color-swatch" style={{ background: '#A5B2FF' }}>
-            {copiedColor === '#A5B2FF' && <span className="copied-badge">Copied!</span>}
-          </div>
-          <div className="color-info">
-            <div className="color-name">Medium Blue</div>
-            <div className="color-hex">#A5B2FF</div>
-            <div className="color-rgb">RGB: {hexToRgb('#A5B2FF')}</div>
-            <div className="color-hsl">HSL: {hexToHsl('#A5B2FF')}</div>
-            <div className="color-usage">
-              Dark mode primary interactive color. Secondary hover states. Lighter blue accents.
-            </div>
-          </div>
-        </div>
-        <div className="color-card" onClick={() => copyHex('#FFC7AA')}>
-          <div className="color-swatch" style={{ background: '#FFC7AA' }}>
-            {copiedColor === '#FFC7AA' && <span className="copied-badge">Copied!</span>}
-          </div>
-          <div className="color-info">
-            <div className="color-name">Apricot</div>
-            <div className="color-hex">#FFC7AA</div>
-            <div className="color-rgb">RGB: {hexToRgb('#FFC7AA')}</div>
-            <div className="color-hsl">HSL: {hexToHsl('#FFC7AA')}</div>
-            <div className="color-usage">
-              Warm accents, code language tags, badges, dark mode accent color. Welcoming and approachable.
-            </div>
-          </div>
-        </div>
-        <div className="color-card" onClick={() => copyHex('#C8E0E4')}>
-          <div className="color-swatch" style={{ background: '#C8E0E4' }}>
-            {copiedColor === '#C8E0E4' && <span className="copied-badge">Copied!</span>}
-          </div>
-          <div className="color-info">
-            <div className="color-name">Sky</div>
-            <div className="color-hex">#C8E0E4</div>
-            <div className="color-rgb">RGB: {hexToRgb('#C8E0E4')}</div>
-            <div className="color-hsl">HSL: {hexToHsl('#C8E0E4')}</div>
-            <div className="color-usage">Tips, info callouts, feature card backgrounds, data visualization, charts.</div>
-          </div>
-        </div>
-      </div>
-
-      <h3 id="color-combinations">Color Combinations</h3>
-
-      <p>These are the approved color pairings. Every design should use one of these combinations as its foundation.</p>
-
-      <p>
-        <strong>Default pages</strong> are Dark Blue <code>#0000AF</code> headings on Cream <code>#F9F5EE</code>, with
-        body text in <code>#1A1A1A</code>. Body text uses that one near-black value everywhere on light surfaces.
-        Dark Blue is for headings, emphasis blocks, and backgrounds, never body text.
-      </p>
-
-      <div className="combo-grid">
-        <div className="combo-card" style={{ background: '#000AFF', color: '#fff' }}>
-          Brand Blue + White
-          <span className="combo-label" style={{ color: 'rgba(255,255,255,0.6)' }}>
-            Hero, CTA
-          </span>
-        </div>
-        <div className="combo-card combo-card-stacked" style={{ background: '#F9F5EE', color: '#0000AF' }}>
-          Cream + Dark Blue
-          <span className="combo-sub" style={{ color: '#1A1A1A' }}>
-            Body in #1A1A1A
-          </span>
-          <span className="combo-label" style={{ color: 'rgba(0,0,175,0.5)' }}>
-            Default pages
-          </span>
-        </div>
-        <div className="combo-card" style={{ background: '#0000AF', color: '#A5B2FF' }}>
-          Dark Blue + Medium Blue
-          <span className="combo-label" style={{ color: 'rgba(165,178,255,0.5)' }}>
-            Dark mode
-          </span>
-        </div>
-        <div className="combo-card" style={{ background: '#0000AF', color: '#FFC7AA' }}>
-          Dark Blue + Apricot
-          <span className="combo-label" style={{ color: 'rgba(255,199,170,0.5)' }}>
-            Dark accent
-          </span>
-        </div>
-        <div className="combo-card" style={{ background: '#F9F5EE', color: '#BE4200' }}>
-          Cream + Terracotta
-          <span className="combo-label" style={{ color: 'rgba(190,66,0,0.5)' }}>
-            Warnings
-          </span>
-        </div>
-        <div className="combo-card" style={{ background: '#000AFF', color: '#FFC7AA' }}>
-          Brand Blue + Apricot
-          <span className="combo-label" style={{ color: 'rgba(255,199,170,0.5)' }}>
-            Warm hero
-          </span>
-        </div>
-      </div>
-
-      <h3 id="css-variables-reference">CSS Variables Reference</h3>
-
-      <p>Use these variables in all web properties:</p>
-
-      <pre>
-        <code>{cssVariablesReference}</code>
-      </pre>
-
-      <div className="brand-callout brand-callout-warning">
-        <div className="brand-callout-title">IMPORTANT: The correct Brand Blue is #000AFF</div>
-        <p>
-          Do NOT use <code>#0026FF</code> (hue 231). Brand Blue <code>#000AFF</code> sits at hue{' '}
-          <strong>238</strong>. The 7-degree shift toward azure is visible and off-brand. Always verify the hex value
-          when implementing.
-        </p>
-      </div>
-
-      {/* ============================================ */}
-      {/* SECTION 2: TYPOGRAPHY */}
-      {/* ============================================ */}
-
-      <div className="section-header">
-        <img src="/brand/star-small-brand-blue.svg" alt="" role="presentation" />
-        <h2 id="typography">Typography</h2>
-      </div>
-
-      <p>
-        The AF type system uses three typefaces, each with a distinct role. Consistency in font usage is critical to
-        brand recognition.
-      </p>
-
-      <h3 id="instrument-sans-primary">Instrument Sans -- Primary</h3>
-
-      <p>The workhorse typeface. Used for all body text, headings, navigation, buttons, and UI elements.</p>
-
-      <p>
-        <strong>Weights:</strong> Display, H1, and H2 are <strong>Bold 700</strong>. H3 and H4 are{' '}
-        <strong>SemiBold 600</strong>. Body text is <strong>Regular 400</strong>. Medium 500 is for UI labels and
-        buttons.
-      </p>
-
-      <div className="type-specimen">
-        <div className="font-label">Instrument Sans -- Regular 400 / Medium 500 / SemiBold 600 / Bold 700</div>
-        <div
-          className="sample-display"
-          style={{ fontFamily: "'Instrument Sans', ui-sans-serif, system-ui, sans-serif", fontWeight: 700 }}
-        >
-          Deploy to the decentralized cloud
-        </div>
-        <div className="sample-body" style={{ fontFamily: "'Instrument Sans', ui-sans-serif, system-ui, sans-serif" }}>
-          Clouds by Alternate Futures deploys containers, AI agents, GPU and confidential workloads from the web
-          app, the acc CLI, or the SDK. Build the future with infrastructure that belongs to no one and everyone.
-        </div>
-        <div className="sample-small" style={{ fontFamily: "'Instrument Sans', ui-sans-serif, system-ui, sans-serif" }}>
-          ABCDEFGHIJKLMNOPQRSTUVWXYZ abcdefghijklmnopqrstuvwxyz 0123456789 !@#$%^&amp;*()
-        </div>
-      </div>
-
-      <p>
-        <strong>Usage:</strong> All headings (h1-h6), body paragraphs, navigation items, button labels, form fields,
-        table text, sidebar content, breadcrumbs.
-      </p>
-
-      <p>
-        <strong>Import:</strong> Already loaded via Adobe Typekit (<code>use.typekit.net/qqp2xqh.css</code>)
-      </p>
-
-      <h3 id="instrument-serif-accent">Instrument Serif -- Accent</h3>
-
-      <p>
-        The elegant contrast. Used sparingly for taglines, pull quotes, and italic emphasis to add sophistication.
-      </p>
-
-      <div className="type-specimen">
-        <div className="font-label">Instrument Serif -- Regular 400 / Italic 400i</div>
-        <div className="sample-display" style={{ fontFamily: "'Instrument Serif', Georgia, serif", fontStyle: 'italic' }}>
-          Infrastructure that flows, not locks
-        </div>
-        <div className="sample-body" style={{ fontFamily: "'Instrument Serif', Georgia, serif", fontStyle: 'italic' }}>
-          &quot;True decentralization means your data is never held hostage by a single provider.&quot;
-        </div>
-        <div className="sample-small" style={{ fontFamily: "'Instrument Serif', Georgia, serif" }}>
-          ABCDEFGHIJKLMNOPQRSTUVWXYZ abcdefghijklmnopqrstuvwxyz 0123456789 !@#$%^&amp;*()
-        </div>
-      </div>
-
-      <p>
-        <strong>Usage:</strong> Hero taglines, blockquotes, pull quotes, sidebar section titles, testimonial
-        attribution. Never use for body text or UI elements.
-      </p>
-
-      <p>
-        <strong>Import:</strong> Google Fonts (<code>family=Instrument+Serif:ital@0;1</code>)
-      </p>
-
-      <h3 id="jetbrains-mono-code">JetBrains Mono -- Code</h3>
-
-      <p>
-        The developer typeface. Every code block, inline code reference, terminal output, and technical
-        specification uses JetBrains Mono.
-      </p>
-
-      <div className="type-specimen">
-        <div className="font-label">JetBrains Mono -- Regular 400 / Medium 500 / SemiBold 600 / Bold 700</div>
-        <div
-          className="sample-display"
-          style={{ fontFamily: "'JetBrains Mono', ui-monospace, monospace", fontSize: '1.8rem' }}
-        >
-          acc services deploy --region eu
-        </div>
-        <div className="sample-code" style={{ fontFamily: "'JetBrains Mono', ui-monospace, monospace" }}>
-          const af = new AlternateFuturesSdk({'{'}
-          <br />
-          {'  '}accessTokenService: new PersonalAccessTokenService({'{'}
-          <br />
-          {'    '}personalAccessToken: process.env.AF_TOKEN,
-          <br />
-          {'  '}
-          {'}'}),
-          <br />
-          {'}'});
-        </div>
-        <div
-          className="sample-small"
-          style={{ fontFamily: "'JetBrains Mono', ui-monospace, monospace", marginTop: '12px' }}
-        >
-          ABCDEFGHIJKLMNOPQRSTUVWXYZ abcdefghijklmnopqrstuvwxyz 0123456789 =&gt; !== {'{}'} [] () // /* */
-        </div>
-      </div>
-
-      <p>
-        <strong>Usage:</strong> Code blocks, inline <code>code</code>, terminal commands, API references, file
-        paths, hex values, technical labels.
-      </p>
-
-      <p>
-        <strong>Import:</strong> Google Fonts (<code>family=JetBrains+Mono:wght@400;500;600;700</code>)
-      </p>
-
-      <h3 id="type-scale">Type Scale</h3>
-
-      <p>The size scale used across all AF properties. Sizes shown in <code>rem</code> relative to a 16px base.</p>
-
-      <div className="type-scale">
-        <div className="type-scale-row">
-          <span className="scale-label">6rem / 96px · 700</span>
-          <span
-            className="scale-sample"
-            style={{ fontFamily: "'Instrument Sans', sans-serif", fontWeight: 700, fontSize: '3rem', lineHeight: 1 }}
-          >
-            Display
-          </span>
-        </div>
-        <div className="type-scale-row">
-          <span className="scale-label">3rem / 48px · 700</span>
-          <span
-            className="scale-sample"
-            style={{ fontFamily: "'Instrument Sans', sans-serif", fontWeight: 700, fontSize: '2.2rem', lineHeight: 1.1 }}
-          >
-            Page Title (H1)
-          </span>
-        </div>
-        <div className="type-scale-row">
-          <span className="scale-label">2rem / 32px · 700</span>
-          <span
-            className="scale-sample"
-            style={{ fontFamily: "'Instrument Sans', sans-serif", fontWeight: 700, fontSize: '1.6rem', lineHeight: 1.2 }}
-          >
-            Section Heading (H2)
-          </span>
-        </div>
-        <div className="type-scale-row">
-          <span className="scale-label">1.5rem / 24px · 600</span>
-          <span
-            className="scale-sample"
-            style={{ fontFamily: "'Instrument Sans', sans-serif", fontWeight: 600, fontSize: '1.3rem', lineHeight: 1.3 }}
-          >
-            Subsection (H3)
-          </span>
-        </div>
-        <div className="type-scale-row">
-          <span className="scale-label">1.125rem / 18px · 600</span>
-          <span
-            className="scale-sample"
-            style={{ fontFamily: "'Instrument Sans', sans-serif", fontWeight: 600, fontSize: '1.1rem' }}
-          >
-            Detail Heading (H4)
-          </span>
-        </div>
-        <div className="type-scale-row">
-          <span className="scale-label">1rem / 16px · 400</span>
-          <span
-            className="scale-sample"
-            style={{ fontFamily: "'Instrument Sans', sans-serif", fontWeight: 400, fontSize: '1rem' }}
-          >
-            Body text at the standard reading size
-          </span>
-        </div>
-        <div className="type-scale-row">
-          <span className="scale-label">0.875rem</span>
-          <span className="scale-sample" style={{ fontFamily: "'JetBrains Mono', monospace", fontSize: '0.875rem' }}>
-            Code blocks and technical content
-          </span>
-        </div>
-        <div className="type-scale-row">
-          <span className="scale-label">0.75rem</span>
-          <span className="scale-sample" style={{ fontFamily: "'Instrument Sans', sans-serif", fontSize: '0.75rem' }}>
-            Captions, labels, metadata
-          </span>
-        </div>
-      </div>
+      <WebsiteGuide />
 
       {/* ============================================ */}
       {/* SECTION 3: GEOMETRIC ELEMENTS */}
@@ -502,8 +21,8 @@ export default function BrandGuideContent() {
       </div>
 
       <p>
-        The AF geometric system is the visual language that makes our brand unmistakable. Stars, circles, rings, and
-        waves are used as decorative elements across all materials. The master SVG library contains{' '}
+        Use the master artwork for decorative stars, circles, rings and waves. Its original seven-color set
+        is a subset of the website palette. The library contains{' '}
         <strong>124 geometric assets</strong> (plus 2 logo files) in 7 brand colors at 4 sizes. This site serves a
         38-asset subset from <code>public/brand/</code>; the samples below come from that subset.
       </p>
@@ -512,7 +31,7 @@ export default function BrandGuideContent() {
 
       <p>
         Four-pointed stars represent discovery, achievement, and the expansive nature of decentralized
-        infrastructure. Scatter 3-5 stars per composition at mixed sizes. Never center them symmetrically.
+        infrastructure. Scatter 3-5 stars in a star composition at mixed sizes. Never center them symmetrically.
       </p>
 
       <div className="elements-gallery">
@@ -829,7 +348,7 @@ export default function BrandGuideContent() {
           </tr>
           <tr>
             <td>
-              <strong>3-5 stars per composition</strong>
+              <strong>3-5 stars in a star composition</strong>
             </td>
             <td>Mix sizes (S + M, or S + L). Never use all the same size</td>
           </tr>
@@ -906,7 +425,7 @@ export default function BrandGuideContent() {
         </div>
       </div>
 
-      <div className="logo-grid logo-grid-wordmark">
+      <div className="logo-grid logo-grid-wordmark" role="region" aria-label="Full wordmarks at 280 pixels" tabIndex={0}>
         <div className="logo-card" style={{ background: '#F9F5EE' }}>
           <span className="logo-art logo-art-wordmark logo-on-light" role="img" aria-label="Alternate Futures wordmark in Brand Blue on Cream" />
           <div className="logo-label">Full Wordmark on Cream (280px)</div>
@@ -1157,8 +676,7 @@ export default function BrandGuideContent() {
             </td>
             <td>Energetic, concise</td>
             <td>
-              &quot;Cheaper than Vercel. Same deploy flow. Your margins intact.&quot;{' '}
-              <em>(No percentages or other numeric claims.)</em>
+              &quot;Where do you want your next deployment to run? Compare your options in Alternate Clouds.&quot;
             </td>
           </tr>
           <tr>
@@ -1188,7 +706,7 @@ export default function BrandGuideContent() {
 
       <p>
         Always use these standard terms. The company is <strong>Alternate Futures</strong> (then &quot;AF&quot;). The
-        product is <strong>Clouds by Alternate Futures</strong> on first or formal mention, then &quot;Clouds&quot;.
+        product is <strong>Alternate Clouds</strong> on first or formal mention, then &quot;Clouds&quot;.
       </p>
 
       <table>
@@ -1216,17 +734,17 @@ export default function BrandGuideContent() {
           </tr>
           <tr>
             <td>
-              <strong>Clouds by Alternate Futures</strong>
+              <strong>Alternate Clouds</strong>
             </td>
             <td>Full product name (first or formal mention)</td>
-            <td>&quot;Alternate Clouds&quot; (former product name, retired 2026-09-29), &quot;AF Cloud&quot;</td>
+            <td>&quot;AF Cloud&quot; or &quot;Alternate Cloud&quot;</td>
           </tr>
           <tr>
             <td>
               <strong>Clouds</strong>
             </td>
             <td>Product name after first mention</td>
-            <td>&quot;Alternate Clouds&quot;, &quot;the AF cloud&quot;</td>
+            <td>&quot;the AF cloud&quot;</td>
           </tr>
           <tr>
             <td>
@@ -1277,10 +795,10 @@ export default function BrandGuideContent() {
           </tr>
           <tr>
             <td>
-              <strong>decentralized</strong>
+              <strong>hybrid-cloud AI infrastructure</strong>
             </td>
-            <td>Preferred. Describes the infrastructure model</td>
-            <td>&quot;distributed&quot; (unless technically accurate)</td>
+            <td>Lead description for the website</td>
+            <td>Use &quot;decentralized&quot; only when describing a specific decentralized component.</td>
           </tr>
         </tbody>
       </table>
@@ -1316,8 +834,7 @@ export default function BrandGuideContent() {
         <div className="dodont-card do-card">
           <div className="dodont-label">DO</div>
           <div className="dodont-text">
-            Use Cream <code>#F9F5EE</code> as the light mode background. The warm tone is a core part of the brand
-            identity.
+            Layer Off White <code>#F9F5EE</code> sections and cards on Page <code>#FAF8F5</code>.
           </div>
         </div>
         <div className="dodont-card dont-card">
@@ -1331,9 +848,7 @@ export default function BrandGuideContent() {
         <div className="dodont-card do-card">
           <div className="dodont-label">DO</div>
           <div className="dodont-text">
-            Use Terracotta as the alert color: warnings, urgency, cost emphasis. In marketing materials (site, decks,
-            social, print, campaigns) it may also appear as decorative geometry, such as library stars, rings, waves,
-            and warm terracotta + apricot compositions, within the shape rules.
+            Use Terracotta for a stat or short heading on a light website card. On product interfaces, reserve it for alerts.
           </div>
         </div>
         <div className="dodont-card dont-card">
@@ -1349,15 +864,13 @@ export default function BrandGuideContent() {
         <div className="dodont-card do-card">
           <div className="dodont-label">DO</div>
           <div className="dodont-text">
-            Set body text in <code>#1A1A1A</code> on light surfaces. Use Dark Blue <code>#0000AF</code> for headings,
-            emphasis blocks, and backgrounds.
+            Use Ink <code>#2B2B41</code> for light-mode paragraphs and Dark Blue for headings.
           </div>
         </div>
         <div className="dodont-card dont-card">
           <div className="dodont-label">DON&apos;T</div>
           <div className="dodont-text">
-            Set body text in Dark Blue, Terracotta, or a second near-black such as <code>#333</code> or{' '}
-            <code>#0A0A0A</code>. There is one body text color.
+            Use low-contrast pastels for small text on Off White.
           </div>
         </div>
       </div>
@@ -1368,15 +881,13 @@ export default function BrandGuideContent() {
         <div className="dodont-card do-card">
           <div className="dodont-label">DO</div>
           <div className="dodont-text">
-            Use Instrument Serif only for taglines, blockquotes, and pull quotes. It provides elegant contrast at
-            specific moments.
+            Use Instrument Serif Regular for website display titles, product titles and editorial questions.
           </div>
         </div>
         <div className="dodont-card dont-card">
           <div className="dodont-label">DON&apos;T</div>
           <div className="dodont-text">
-            Use Instrument Serif for body text, navigation, buttons, or form fields. The serif font is an accent,
-            not a workhorse.
+            Use Instrument Serif for paragraphs, buttons, form controls or navigation.
           </div>
         </div>
         <div className="dodont-card do-card">
@@ -1483,8 +994,7 @@ export default function BrandGuideContent() {
         <div className="dodont-card dont-card">
           <div className="dodont-label">DON&apos;T</div>
           <div className="dodont-text">
-            Use stock photography, generic illustrations, or AI-generated images that don&apos;t match the geometric
-            brand system.
+            Present a concept rendering as evidence of a deployed product.
           </div>
         </div>
       </div>
@@ -1495,15 +1005,13 @@ export default function BrandGuideContent() {
         <div className="dodont-card do-card">
           <div className="dodont-label">DO</div>
           <div className="dodont-text">
-            Use abstract geometric shapes from the SVG library as visual elements. The brand is built on shapes, not
-            photos.
+            Choose a photograph when the place or object matters. Use an illustration to explain a relationship or process.
           </div>
         </div>
         <div className="dodont-card dont-card">
           <div className="dodont-label">DON&apos;T</div>
           <div className="dodont-text">
-            Use stock photography of any kind. If a human image is absolutely required, apply a Brand Blue duotone
-            at 30% opacity.
+            Add a stock image or decorative diagram that repeats the headline without adding information.
           </div>
         </div>
       </div>
@@ -1540,7 +1048,7 @@ export default function BrandGuideContent() {
           <tr>
             <td>Page background</td>
             <td>
-              Cream <code>#F9F5EE</code>
+              Page <code>#FAF8F5</code>
             </td>
             <td>
               Near-black <code>#0A0A0A</code>
@@ -1549,7 +1057,7 @@ export default function BrandGuideContent() {
           <tr>
             <td>Card/surface background</td>
             <td>
-              White <code>#FFFFFF</code> (cards on Cream only)
+              Off White <code>#F9F5EE</code>
             </td>
             <td>
               Dark surface <code>#141414</code>
@@ -1603,7 +1111,7 @@ export default function BrandGuideContent() {
           <tr>
             <td>Headings</td>
             <td>
-              Dark Blue <code>#0000AF</code> or <code>#1A1A1A</code>
+              Dark Blue <code>#0000AF</code>
             </td>
             <td>
               Cream <code>#F9F5EE</code>
@@ -1612,7 +1120,7 @@ export default function BrandGuideContent() {
           <tr>
             <td>Body text</td>
             <td>
-              Near-black <code>#1A1A1A</code>
+              Ink <code>#2B2B41</code>
             </td>
             <td>
               Cream <code>#F9F5EE</code>
@@ -1805,7 +1313,11 @@ export default function BrandGuideContent() {
 
       <ul>
         <li>
-          <strong>Figma file:</strong>{' '}
+          <a href={figma + '110-621'}>V4 website</a> and <a href={figma + '142-789'}>color palette</a>
+          {' '}by Amy Lynn Taylor, December 2026
+        </li>
+        <li>
+          Master logos and geometric artwork in{' '}
           <a href="https://www.figma.com/design/wmHC1PQgGehvppFrQnJwW0/AF-Branding-2026">AF-Branding-2026</a>
         </li>
         <li>
@@ -1835,16 +1347,21 @@ export default function BrandGuideContent() {
         <li>
           <input type="checkbox" disabled />
           <span>
-            <strong>Color check:</strong> Only palette colors used? Brand Blue <code>#000AFF</code> present? Body
-            text in <code>#1A1A1A</code>? Terracotta only for alerts (plus decorative geometry in marketing
-            materials)?
+            <strong>Color</strong> Is Brand Blue present? Does body copy use Ink on light sections?
+            Are the exploratory greens confined to approved uses?
           </span>
         </li>
         <li>
           <input type="checkbox" disabled />
           <span>
-            <strong>Typography check:</strong> Instrument Sans for body/headings? Display/H1/H2 at 700, H3/H4 at 600,
-            body at 400? Instrument Serif for accents only? JetBrains Mono for code?
+            <strong>Typography</strong> Are website display titles in Instrument Serif Regular, body and controls
+            in Instrument Sans, and code in JetBrains Mono?
+          </span>
+        </li>
+        <li>
+          <input type="checkbox" disabled />
+          <span>
+            <strong>Illustration</strong> Can readers explain the picture from its labels or alt text at phone width?
           </span>
         </li>
         <li>
@@ -1871,8 +1388,8 @@ export default function BrandGuideContent() {
         <li>
           <input type="checkbox" disabled />
           <span>
-            <strong>Naming check:</strong> &quot;Clouds by Alternate Futures&quot; on first mention, then
-            &quot;Clouds&quot;? No &quot;Alternate Clouds&quot;? CLI commands use <code>acc</code>?
+            <strong>Naming check:</strong> &quot;Alternate Clouds&quot; on first mention, then
+            &quot;Clouds&quot;? CLI commands use <code>acc</code>?
           </span>
         </li>
         <li>
@@ -1890,13 +1407,12 @@ export default function BrandGuideContent() {
         </li>
       </ul>
 
-      <h3 id="css-import-snippet">CSS Import Snippet</h3>
-
-      <p>For any new web property, include these imports:</p>
-
-      <pre>
-        <code>{cssImportSnippet}</code>
-      </pre>
+      <h3 id="css-import-snippet">Self-hosted web fonts</h3>
+      <p>
+        Place licensed WOFF2 files in your site’s <code>/fonts/</code> directory and update the paths
+        if your filenames differ. Keep the font licenses with the files.
+      </p>
+      <FontSnippet />
 
       <h3 id="contact">Contact</h3>
 
